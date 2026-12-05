@@ -8,9 +8,11 @@ einzigen Datei `index.html`, kein Build und kein Server nötig.
 Das alte Projekt im übergeordneten Ordner bleibt unberührt; diese App nutzt einen
 eigenen Spielstand-Speicher (localStorage-Key `kana_dojo_v4`).
 
-## IST-Stand (21.08.2026, aktuellste Version live)
+## IST-Stand (05.12.2026, aktuellste Version live)
 Alle Änderungen sind auf GitHub gepusht und live unter https://darkorgron.github.io/kana-dojo/.
-Aktueller Service-Worker-Cache: `kana-dojo-v29`. Letzter Commit: „Neue Schwellen Stufen/Puzzle" (`73a3b5a`, 24.10.2026).
+Aktueller Service-Worker-Cache: `kana-dojo-v30`. Letzte Funktionsänderung: „Zweite Freischalt-Grenze" (05.12.2026).
+Seit 05.12.2026 öffnet die nächste Gruppe auch dann, wenn **weniger als 10 freigeschaltete Einträge noch nicht in Box 5** sind
+(Abschnitt „✅ Zweite Freischalt-Grenze").
 Seit 20.09.2026 zeigt die Zeile über dem Quiz eine **Fortschritts-Pille** (Balken über alle 617 Einträge,
 Tipp dreht sie um und zeigt drei Zahlen) neben dem Profi-Schalter (Abschnitt „✅ Gesamt-Fortschrittsbalken").
 Seit 18.09.2026 gibt es **keinen Hiragana/Katakana-Filter mehr** – der Lernpfad ist linear
@@ -20,7 +22,7 @@ und **153 Schilder-Kanji-Wörter in 7 Gruppen mit zwei Fragetypen** (H). Deploye
 (08.08.2026), die Pakete A–E (21.08.2026) sowie F, G und H (15.09.2026). Badge-Gesamtzahl: **141**.
 Dateigröße `index.html`: ca. 307 KB (davon ~155 KB Sprite-Raster, ~40 KB Wort-/Kanji-Daten).
 
-## ⏭️ WO WEITERMACHEN (Stand 15.09.2026)
+## ⏭️ WO WEITERMACHEN (Stand 05.12.2026)
 Ronny hat die App drei Wochen getestet: **„für das Erlernen der Kana sehr gut"**. Am 15.09.2026
 wurden die nächsten Schritte entschieden (Abschnitt „📋 Ausbauplan Herbst 2026" unten) und
 **Pakete F, G und H am 15.09. umgesetzt**, am 18.09.2026 nach Ronnys Test („macht wirklich viel Spaß,
@@ -37,6 +39,11 @@ Am 16.10.2026: **Nach einer falschen Antwort hält die App an**, bis „Weiter �
 
 Am 24.10.2026: **Neue Schwellen** für Charakterstufen (500 / 1.250 / 2.500) und Puzzle-Teile
 (1.000 / 2.000 / 3.000 / 4.000), Cache `kana-dojo-v29`, Abschnitt „✅ Neue Schwellen".
+
+Am 05.12.2026: **Zweite Freischalt-Grenze** (< 10 Einträge im Training → nächste Gruppe öffnet), Cache `kana-dojo-v30`.
+
+**Play Store zurückgestellt (Ronny, 05.12.2026):** Veröffentlichung pausiert, weil gerade andere Wege
+gesucht werden, Verkäufe zu generieren. Ronny nutzt die App aktiv weiter.
 
 **Nächster Schritt:** Ronny testet weiter auf dem Handy. Die Kanji-Gruppen hängen
 hinter den Wortgruppen an der Kette (erste Kanji-Gruppe 数 öffnet, wenn みちあんない 10 Antworten mit
@@ -195,6 +202,25 @@ Kette (10 Antworten, 80 %). Meisterschafts-Abzeichen je neuer Gruppe (`MASTERY_S
 **Tests:** Wortfrage zeigt 4 verschiedene Bedeutungen, genau eine richtig · Leitner-Box der alten
 Wörter unverändert nach Migration · Vorstellungs-Karte + Übungsfrage bei Wörtern · Buttons mit
 langen Bedeutungen brechen sauber um (375 px) · Profimodus 10 s bleibt.
+
+### ✅ Zweite Freischalt-Grenze (umgesetzt 05.12.2026)
+Cache `kana-dojo-v30`. Backup = Git-Historie (Vorstand `0ea2ab0`).
+**Befund (Ronny):** Er hing bei rund 9 Begriffen in Box 2–4 fest und bekam keine neuen Begriffe. Ursache: Die nächste
+Gruppe öffnet nur, wenn die zuletzt freigeschaltete Gruppe ≥ 10 Antworten und ≥ 80 % richtig hat – und diese Quote ist
+die **Lebenszeit-Quote** (`S.gStats`), frühe Fehler hängen lange nach. Liegt fast alles in Box 5, kreist die Abfrage nur
+noch um die wenigen Rest-Einträge.
+**Entscheidung:** Zusätzliche zweite Grenze. Sind weniger als `MIN_IN_LERNUNG = 10` freigeschaltete Einträge noch nicht in
+Box 5 (also Box 0–4, auch nie gefragte), öffnet die nächste Gruppe der Kette **ohne** 80-%-Bedingung – so oft, bis wieder
+≥ 10 Einträge im Training sind (bei kleinen Kana-Reihen ggf. mehrere Gruppen). **Kein Hinweis-Toast** (Ronnys Wunsch).
+Die 80-%-Regel bleibt unverändert daneben bestehen.
+**Code:** in `computeUnlocks()` nach der 80-%-Schleife (`inLernung()`), Konstante `MIN_IN_LERNUNG` direkt dahinter.
+`computeUnlocks()` + `save()` laufen jetzt **auch beim Start** (INIT-Block), nicht nur nach jeder Antwort.
+⚠️ Nicht im IIFE beim Laden aufrufen: `MIN_IN_LERNUNG` ist ein `const` hinter der Funktion (TDZ-Fehler).
+**Nebenwirkung:** Neue Spieler starten mit あ行 **und** か行 (5 + 5 = 10), vorher nur あ行.
+**Getestet (Browser, localhost):** 9 im Training, 3文字 70 % → 旅カナ öffnet (49 im Training) · 10 bzw. 15 im Training bei
+70 % → nichts öffnet · 15 bei 85 % → 旅カナ über die alte Regel · Katakana komplett (カ組), 9 im Training → 2文字 ·
+alles freigeschaltet, 0 im Training → keine Endlosschleife · Startpfad: Spielstand bis や行, alles Box 5 → beim Laden
+ら行, わ行, が行 geöffnet (13 im Training) und gespeichert · echte Antworten per Klick · keine Konsolenfehler.
 
 ### ✅ Neue Schwellen Stufen und Puzzle (umgesetzt 24.10.2026)
 Backup vorher `index_v27_2026-10-24_pre-schwellen.html`, Cache `kana-dojo-v29`, Commit `73a3b5a`.
