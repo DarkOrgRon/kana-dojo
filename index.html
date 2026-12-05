@@ -1597,8 +1597,18 @@ function computeUnlocks(){
       if(st&&st.a>=10&&st.c/st.a>=0.8){u.add(g);changed=true;}
     }
   }
+  // Zweite Grenze (05.12.2026, Ronny): Sind weniger als MIN_IN_LERNUNG freigeschaltete Eintraege
+  // noch nicht in Leitner-Box 5, oeffnet die naechste Gruppe der Kette auch ohne 80-%-Bedingung –
+  // so lange, bis wieder mindestens MIN_IN_LERNUNG Eintraege im Training sind. Ohne Hinweis-Toast.
+  const inLernung=()=>ALL_KANA.filter(k=>u.has(k.group)&&((S.box&&S.box[k.char])||0)<5).length;
+  while(inLernung()<MIN_IN_LERNUNG){
+    const naechste=GROUP_ORDER.find(g=>!u.has(g));
+    if(!naechste)break;
+    u.add(naechste);
+  }
   S.unlocked=[...u];
 }
+const MIN_IN_LERNUNG=10;
 
 // ── QUESTION PICKER ───────────────────────────────────────────────────────────
 function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
@@ -2590,6 +2600,8 @@ function resetAll(){
 // ── INIT ──────────────────────────────────────────────────────────────────────
 proResetIfNewDay();
 runPerfectDayCheck();   // abgeschlossene Tage seit dem letzten Start auswerten
+computeUnlocks();       // zweite Grenze (<10 im Training) greift schon beim Start, nicht erst nach der naechsten Antwort
+save();
 updateHeader();
 updateSoundBtn();
 renderHero();
