@@ -20,9 +20,9 @@ Hiragana → Katakana → Wörter → Kanji (Abschnitt „✅ Lernpfad linear").
 Neu seit 15.09.2026: Tab 🧩 Puzzle-Bild (F), 256 Kana-Wörter mit **deutscher Bedeutung** in 9 Gruppen (G)
 und **153 Schilder-Kanji-Wörter in 7 Gruppen mit zwei Fragetypen** (H). Deployed sind die Ausbau-Pakete 1–5
 (08.08.2026), die Pakete A–E (21.08.2026) sowie F, G und H (15.09.2026). Badge-Gesamtzahl: **141**.
-Dateigröße `index.html`: ca. 307 KB (davon ~155 KB Sprite-Raster, ~40 KB Wort-/Kanji-Daten).
+Dateigröße `index.html`: ca. 325 KB (Stand 13.12.2026) (davon ~155 KB Sprite-Raster, ~40 KB Wort-/Kanji-Daten).
 
-## ⏭️ WO WEITERMACHEN (Stand 05.12.2026)
+## ⏭️ WO WEITERMACHEN (Stand 13.12.2026)
 Ronny hat die App drei Wochen getestet: **„für das Erlernen der Kana sehr gut"**. Am 15.09.2026
 wurden die nächsten Schritte entschieden (Abschnitt „📋 Ausbauplan Herbst 2026" unten) und
 **Pakete F, G und H am 15.09. umgesetzt**, am 18.09.2026 nach Ronnys Test („macht wirklich viel Spaß,
@@ -42,12 +42,19 @@ Am 24.10.2026: **Neue Schwellen** für Charakterstufen (500 / 1.250 / 2.500) und
 
 Am 05.12.2026: **Zweite Freischalt-Grenze** (< 10 Einträge im Training → nächste Gruppe öffnet), Cache `kana-dojo-v30`.
 
+Am 13.12.2026 (Ronnys Befund: 7 Tage keine neuen Begriffe, 4. Geisha-Puzzle-Teil fehlte):
+**80-%-Regel auf die letzten 20 Antworten je Gruppe**, Leitner-Übersicht über **alle** freigeschalteten Einträge mit
+„Im Training" und „Freigeschaltet: x von 48 Gruppen", **richtige Antworten je Figur** in Charakterauswahl und Puzzle-Tab
+(Cache `kana-dojo-v31`); danach **💡-Erklärungen** im Fortschritt-Tab als Overlay (Cache `kana-dojo-v32`).
+
 **Play Store zurückgestellt (Ronny, 05.12.2026):** Veröffentlichung pausiert, weil gerade andere Wege
 gesucht werden, Verkäufe zu generieren. Ronny nutzt die App aktiv weiter.
 
-**Nächster Schritt:** Ronny testet weiter auf dem Handy. Die Kanji-Gruppen hängen
-hinter den Wortgruppen an der Kette (erste Kanji-Gruppe 数 öffnet, wenn みちあんない 10 Antworten mit
-80 % hat). Danach laut Plan **Paket 6 iBj-Eigenwerbung**, dann Play Store (TWA), zuletzt Gott-Level.
+**Nächster Schritt:** Ronny testet ab 13.12.2026 einige Tage auf dem Handy, ob die Freischaltung jetzt
+greift (Fortschritt-Tab: „Im Training", „Freigeschaltet") und wie sich die Änderungen anfühlen. Bei Rückmeldung
+zuerst seinen Befund gegen diese Zahlen prüfen. Die Kanji-Gruppen hängen hinter den Wortgruppen an der Kette
+(erste Kanji-Gruppe 数 öffnet nach みちあんない). Danach **Paket 6 iBj-Eigenwerbung** (klein, passt zum Ziel,
+Verkäufe anzustoßen), dann Play Store (TWA, derzeit zurückgestellt), zuletzt Gott-Level.
 Kanji-Ausbau in Tranchen (Richtung 500) ist vorbereitet: neue Einträge einfach an den Datenblock
 anhängen, ggf. neue Gruppe in `KANJI_GROUPS`/`GROUP_ORDER`/`masterySets`/`badges_bauen.py` (Tabelle `KG`).
 
@@ -240,7 +247,7 @@ noch um die wenigen Rest-Einträge.
 **Entscheidung:** Zusätzliche zweite Grenze. Sind weniger als `MIN_IN_LERNUNG = 10` freigeschaltete Einträge noch nicht in
 Box 5 (also Box 0–4, auch nie gefragte), öffnet die nächste Gruppe der Kette **ohne** 80-%-Bedingung – so oft, bis wieder
 ≥ 10 Einträge im Training sind (bei kleinen Kana-Reihen ggf. mehrere Gruppen). **Kein Hinweis-Toast** (Ronnys Wunsch).
-Die 80-%-Regel bleibt unverändert daneben bestehen.
+Die 80-%-Regel bleibt unverändert daneben bestehen. ⚠️ Seit 13.12.2026 misst sie die **letzten 20 Antworten** der Gruppe statt der Lebenszeit-Quote (Abschnitt „✅ 80-%-Regel auf letzte 20 Antworten").
 **Code:** in `computeUnlocks()` nach der 80-%-Schleife (`inLernung()`), Konstante `MIN_IN_LERNUNG` direkt dahinter.
 `computeUnlocks()` + `save()` laufen jetzt **auch beim Start** (INIT-Block), nicht nur nach jeder Antwort.
 ⚠️ Nicht im IIFE beim Laden aufrufen: `MIN_IN_LERNUNG` ist ein `const` hinter der Funktion (TDZ-Fehler).
@@ -971,7 +978,7 @@ haben jetzt Vorrang vor Paket 6 – die aktuelle Reihenfolge steht im Abschnitt
 - Richtig → Box +1 (max. 5), falsch → zurück in Box 1. Ungesehen = „Neu" (Box 0).
 - **Abfrage-Gewichtung** in `pickQ` jetzt nach Box: Neu=6, Box1=8, Box2=5, Box3=3, Box4=2, Box5=1
   (ersetzt die alte Quoten-Gewichtung über cStats).
-- **Fortschritt-Tab:** neue Sektion „Leitner-Boxen" – „Gemeistert: X von 208 Zeichen (ab Box 4)"
+- **Fortschritt-Tab:** neue Sektion „Leitner-Boxen" – „Gemeistert: X von 208 Zeichen (ab Box 4)" ⚠️ überholt: seit Paket E Box 5, seit 13.12.2026 alle freigeschalteten Einträge (Kana, Wörter, Kanji)
   + Balken je Box (`renderLeitner`). 208 = alle Einzel-Kana inkl. Dakuten/Kombis; Wörter laufen
   intern mit, werden aber nicht angezeigt.
 - **Genauigkeits-Badges (acc70–acc99) umgestellt:** zählen erst, wenn alle Kana-Reihen
@@ -1034,6 +1041,10 @@ haben jetzt Vorrang vor Paket 6 – die aktuelle Reihenfolge steht im Abschnitt
 - Backup vor PWA-Umbau: `index_v4_2026-07-07_pre-pwa.html` (lokal, nicht im Repo)
 
 ## Konventionen
+- **Arbeitsweise seit 13.12.2026:** Änderungen können auch aus einer Arbeitskopie des Repos (Cloud-Sitzung) kommen.
+  Dann gibt es **keine** lokalen `index_vN_*.html`-Backups – Backup ist die Git-Historie (Vorstand im Abschnitt
+  vermerkt). Der lokale Ordner `H:\Meine Ablage\Projekte\kana-trainer\kana-dojo-v4` ist danach **nicht** automatisch
+  aktuell: vor lokaler Arbeit immer erst `git pull`. Maßgeblich ist `origin/main`.
 - Backups mit Versionsnummer im Dateinamen in diesem Ordner ablegen
   (z.B. `index_v4_2026-07-07.html`), bevor größere Änderungen gemacht werden.
 - Spielstand-Key bei inkompatiblen Änderungen an der Datenstruktur hochzählen.
