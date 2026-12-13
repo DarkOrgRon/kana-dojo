@@ -8,9 +8,9 @@ einzigen Datei `index.html`, kein Build und kein Server nötig.
 Das alte Projekt im übergeordneten Ordner bleibt unberührt; diese App nutzt einen
 eigenen Spielstand-Speicher (localStorage-Key `kana_dojo_v4`).
 
-## IST-Stand (05.12.2026, aktuellste Version live)
+## IST-Stand (13.12.2026, aktuellste Version live)
 Alle Änderungen sind auf GitHub gepusht und live unter https://darkorgron.github.io/kana-dojo/.
-Aktueller Service-Worker-Cache: `kana-dojo-v30`. Letzte Funktionsänderung: „Zweite Freischalt-Grenze" (05.12.2026).
+Aktueller Service-Worker-Cache: `kana-dojo-v31`. Letzte Funktionsänderung: „80-%-Regel auf letzte 20 Antworten + Anzeigen" (13.12.2026).
 Seit 05.12.2026 öffnet die nächste Gruppe auch dann, wenn **weniger als 10 freigeschaltete Einträge noch nicht in Box 5** sind
 (Abschnitt „✅ Zweite Freischalt-Grenze").
 Seit 20.09.2026 zeigt die Zeile über dem Quiz eine **Fortschritts-Pille** (Balken über alle 617 Einträge,
@@ -202,6 +202,24 @@ Kette (10 Antworten, 80 %). Meisterschafts-Abzeichen je neuer Gruppe (`MASTERY_S
 **Tests:** Wortfrage zeigt 4 verschiedene Bedeutungen, genau eine richtig · Leitner-Box der alten
 Wörter unverändert nach Migration · Vorstellungs-Karte + Übungsfrage bei Wörtern · Buttons mit
 langen Bedeutungen brechen sauber um (375 px) · Profimodus 10 s bleibt.
+
+### ✅ 80-%-Regel auf letzte 20 Antworten, Anzeigen „im Training" und „richtige je Figur" (umgesetzt 13.12.2026)
+Cache `kana-dojo-v31`. Backup = Git-Historie (Vorstand `6d0d1fd`).
+**Befund (Ronny, 7 Tage Test):** keine neuen Begriffe trotz zweiter Grenze; Leitner-Übersicht zeigte 7 Einträge in Neu–Box 4.
+Ursache: Die Übersicht zählte **nur die 208 Kana**, die zweite Grenze zählt aber alle freigeschalteten Einträge (Wörter/Kanji
+lagen darüber). Gleichzeitig blockierte die 80-%-Regel über die **Lebenszeit-Quote**. Zweiter Befund: 4. Geisha-Puzzle-Teil kam
+bei „über 4.400" nicht – es zählen nur **richtige** Antworten **mit der jeweiligen Figur** (`S.charOk`, je Figur getrennt,
+Wechsel setzt nichts zurück); die Zahl war nirgends sichtbar.
+**Umgesetzt:** (1) `S.gRecent[gruppe]` = letzte 20 gewertete Antworten (0/1, `GRUPPE_FENSTER=20`), fortgeschrieben in
+`handleAnswer` (Übungsfragen nicht). `gruppeBestanden(g)`: ≥ 10 Antworten im Fenster und ≥ 80 %; solange < 10 neue Antworten
+vorliegen (Altspielstand), Rückfall auf die alte Lebenszeit-Quote → nie strenger als vorher. (2) `imTraining(u)` = freigeschaltet
+und Box < 5 – eine Definition für zweite Grenze, Pille („im Training", vorher Box 1–4 über alles) und Fortschritt-Tab.
+(3) Leitner-Übersicht zählt **alle freigeschalteten Einträge** (Kana, Wörter, Kanji) und zeigt „Im Training: n" und
+„Freigeschaltet: x von 48 Gruppen" plus die Freischalt-Regel. (4) Charakterauswahl: Zeile „3.612 richtige" je Figur (`.cs-ok`).
+(5) Puzzle-Tab: je Figur „richtige / nächstes Teil" (`#puzzle-chars`); alle Teile geschafft → „4.200 / 4.000", eigene Zahl grün (`.fertig`).
+**Getestet (Browser, 375×812):** Lebenszeit 70 % + letzte 20 = 90 % → öffnet · letzte 20 = 75 % → zu · 9 neue Antworten →
+Rückfall Lebenszeit (90 % offen, 70 % zu) · 9 im Training → nächste Gruppe öffnet · 6 echte Klick-Antworten füllen `gRecent` ·
+Übersicht/Pille stimmen überein · Charakterauswahl weiterhin ohne Scrollen (812 px), kein horizontales Scrollen · keine JS-Fehler.
 
 ### ✅ Zweite Freischalt-Grenze (umgesetzt 05.12.2026)
 Cache `kana-dojo-v30`. Backup = Git-Historie (Vorstand `0ea2ab0`).
