@@ -2296,8 +2296,8 @@ function renderLeitner(){
   const colors=['rgba(255,255,255,0.25)','var(--danger)','#ff8c42','var(--gold)','var(--green)','#00d2d3'];
   const nTrain=imTraining();
   const nGr=GROUP_ORDER.filter(g=>S.unlocked.includes(g)).length;
-  let html=`<div style="margin-bottom:4px;font-size:13px;">Gemeistert: <b style="color:var(--gold)">${mastered}</b> von ${kana.length} freigeschalteten Einträgen <span style="color:var(--dim)">(Box 5)</span></div>`;
-  html+=`<div style="margin-bottom:4px;font-size:13px;">Im Training: <b style="color:var(--gold)">${nTrain}</b> <span style="color:var(--dim)">(Neu bis Box 4)</span></div>`;
+  let html=`<div style="margin-bottom:4px;font-size:13px;">Gemeistert: <b style="color:var(--gold)">${mastered}</b> von ${kana.length} freigeschalteten Einträgen</div>`;
+  html+=`<div style="margin-bottom:4px;font-size:13px;">Im Training: <b style="color:var(--gold)">${nTrain}</b></div>`;
   html+=`<div style="margin-bottom:10px;font-size:13px;">Freigeschaltet: <b style="color:var(--gold)">${nGr}</b> von ${GROUP_ORDER.length} Gruppen</div>`;
   const max=Math.max(1,...counts);
   names.forEach((n,i)=>{

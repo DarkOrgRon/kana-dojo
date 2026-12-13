@@ -10,7 +10,7 @@ eigenen Spielstand-Speicher (localStorage-Key `kana_dojo_v4`).
 
 ## IST-Stand (13.12.2026, aktuellste Version live)
 Alle Änderungen sind auf GitHub gepusht und live unter https://darkorgron.github.io/kana-dojo/.
-Aktueller Service-Worker-Cache: `kana-dojo-v32`. Letzte Funktionsänderung: „💡-Erklärungen im Fortschritt-Tab" (13.12.2026).
+Aktueller Service-Worker-Cache: `kana-dojo-v33`. Letzte Funktionsänderung: „💡-Erklärungen im Fortschritt-Tab" (13.12.2026).
 Seit 05.12.2026 öffnet die nächste Gruppe auch dann, wenn **weniger als 10 freigeschaltete Einträge noch nicht in Box 5** sind
 (Abschnitt „✅ Zweite Freischalt-Grenze").
 Seit 20.09.2026 zeigt die Zeile über dem Quiz eine **Fortschritts-Pille** (Balken über alle 617 Einträge,
@@ -216,7 +216,7 @@ Cache `kana-dojo-v32`. **Anlass (Ronny):** Die Erklärtexte in „Missionen" und
 Dreh-Effekt (`@keyframes infoDreh`, rotateY 90° → 0°, 0,45 s), Texte in `INFO_TEXTE` (`openInfo(id)`/`closeInfo()`).
 Box deckend (`#15151f`, nicht `--surface` – das ist 4 % Weiß und scheint durch), Hintergrund 94 % abgedunkelt. Schließen per ✕ oder Tipp neben die Box; Tipp in die Box schließt nicht. Aus den Abschnitten entfernt: „(täglich neu)" und die
 Regel-Zeilen unter den Leitner-Boxen. Die Zahlen (Gemeistert, Im Training, Freigeschaltet, Meisterschaft) bleiben sichtbar.
-Weitere Abschnitte bekommen bei Bedarf einfach einen Eintrag in `INFO_TEXTE` und eine Lampe in der Überschrift.
+Nachtrag (Cache `kana-dojo-v33`): Klammern „(Box 5)" und „(Neu bis Box 4)" aus den Leitner-Zeilen entfernt, die Bedeutung steht im Overlay. Weitere Abschnitte bekommen bei Bedarf einfach einen Eintrag in `INFO_TEXTE` und eine Lampe in der Überschrift.
 **Getestet (375×812):** Lampe rechts bündig in der Überschriftzeile · Overlay öffnet beide Texte, Animation läuft ·
 Schließen per ✕ und per Tipp daneben · kein horizontales Scrollen · keine JS-Fehler.
 
