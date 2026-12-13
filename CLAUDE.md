@@ -1041,6 +1041,13 @@ haben jetzt Vorrang vor Paket 6 – die aktuelle Reihenfolge steht im Abschnitt
 - Backup vor PWA-Umbau: `index_v4_2026-07-07_pre-pwa.html` (lokal, nicht im Repo)
 
 ## Konventionen
+- **Führende Ablage (Ronny, 13.12.2026):** Alle Regeln, der Stand und die Arbeitsweise der App stehen in **dieser Datei**
+  im Repo. Das claude.ai-Projekt „iBj - Kana Trainer App" verweist nur hierher. Weiterer Kontext (Strategie, Kanäle,
+  Learnings) kommt aus dem iBj-Second-Brain (iBj-Laufwerk, Ordner „0000 SECOND BRAIN", Drive-ID
+  `1dki8gHX1nwHMPmZMuBCqSlbBbG5O2UyX`), nicht aus lokalen Ordnern.
+- **Arbeitsweise in der Cloud:** Änderungen in einem frischen Klon von `DarkOrgRon/kana-dojo` bauen und im Browser testen
+  (375 px, Konsolenfehler), Screenshot zeigen, nach Ronnys Freigabe im Chat pushen. Danach Cache in `sw.js` hochzählen
+  (im selben Commit) und hier einen eigenen Abschnitt nachziehen.
 - **Arbeitsweise seit 13.12.2026:** Änderungen können auch aus einer Arbeitskopie des Repos (Cloud-Sitzung) kommen.
   Dann gibt es **keine** lokalen `index_vN_*.html`-Backups – Backup ist die Git-Historie (Vorstand im Abschnitt
   vermerkt). Der lokale Ordner `H:\Meine Ablage\Projekte\kana-trainer\kana-dojo-v4` ist danach **nicht** automatisch
