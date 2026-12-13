@@ -10,7 +10,7 @@ eigenen Spielstand-Speicher (localStorage-Key `kana_dojo_v4`).
 
 ## IST-Stand (13.12.2026, aktuellste Version live)
 Alle Änderungen sind auf GitHub gepusht und live unter https://darkorgron.github.io/kana-dojo/.
-Aktueller Service-Worker-Cache: `kana-dojo-v31`. Letzte Funktionsänderung: „80-%-Regel auf letzte 20 Antworten + Anzeigen" (13.12.2026).
+Aktueller Service-Worker-Cache: `kana-dojo-v32`. Letzte Funktionsänderung: „💡-Erklärungen im Fortschritt-Tab" (13.12.2026).
 Seit 05.12.2026 öffnet die nächste Gruppe auch dann, wenn **weniger als 10 freigeschaltete Einträge noch nicht in Box 5** sind
 (Abschnitt „✅ Zweite Freischalt-Grenze").
 Seit 20.09.2026 zeigt die Zeile über dem Quiz eine **Fortschritts-Pille** (Balken über alle 617 Einträge,
@@ -202,6 +202,16 @@ Kette (10 Antworten, 80 %). Meisterschafts-Abzeichen je neuer Gruppe (`MASTERY_S
 **Tests:** Wortfrage zeigt 4 verschiedene Bedeutungen, genau eine richtig · Leitner-Box der alten
 Wörter unverändert nach Migration · Vorstellungs-Karte + Übungsfrage bei Wörtern · Buttons mit
 langen Bedeutungen brechen sauber um (375 px) · Profimodus 10 s bleibt.
+
+### ✅ 💡-Erklärungen im Fortschritt-Tab (umgesetzt 13.12.2026)
+Cache `kana-dojo-v32`. **Anlass (Ronny):** Die Erklärtexte in „Missionen" und „Leitner-Boxen" störten die Ansicht.
+**Umgesetzt:** Überschriften `.sec-h` mit runder 💡 rechts (`.info-lampe`, 30 px). Tipp → Overlay `#info-overlay` mit
+Dreh-Effekt (`@keyframes infoDreh`, rotateY 90° → 0°, 0,45 s), Texte in `INFO_TEXTE` (`openInfo(id)`/`closeInfo()`).
+Box deckend (`#15151f`, nicht `--surface` – das ist 4 % Weiß und scheint durch), Hintergrund 94 % abgedunkelt. Schließen per ✕ oder Tipp neben die Box; Tipp in die Box schließt nicht. Aus den Abschnitten entfernt: „(täglich neu)" und die
+Regel-Zeilen unter den Leitner-Boxen. Die Zahlen (Gemeistert, Im Training, Freigeschaltet, Meisterschaft) bleiben sichtbar.
+Weitere Abschnitte bekommen bei Bedarf einfach einen Eintrag in `INFO_TEXTE` und eine Lampe in der Überschrift.
+**Getestet (375×812):** Lampe rechts bündig in der Überschriftzeile · Overlay öffnet beide Texte, Animation läuft ·
+Schließen per ✕ und per Tipp daneben · kein horizontales Scrollen · keine JS-Fehler.
 
 ### ✅ 80-%-Regel auf letzte 20 Antworten, Anzeigen „im Training" und „richtige je Figur" (umgesetzt 13.12.2026)
 Cache `kana-dojo-v31`. Backup = Git-Historie (Vorstand `6d0d1fd`).
