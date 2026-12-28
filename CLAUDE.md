@@ -55,8 +55,8 @@ gesucht werden, Verkäufe zu generieren. Ronny nutzt die App aktiv weiter.
 
 **Nächster Schritt:** Ronny testet seit 28.12.2026 einige Tage auf dem Handy, wie sich Fehlerliste (📖 in der Leiste, letzte
 5 Tage) und Missions-Kreise anfühlen, und gibt dann Feedback. Erster Eindruck: „Sieht gut aus." Bis dahin nichts Neues bauen.
-Die Rückmeldung zur Freischaltung (Änderungen vom 13.12.: „Im Training", „Freigeschaltet") steht noch aus; bei einem Befund
-zuerst gegen diese Zahlen prüfen. Die Kanji-Gruppen hängen hinter den Wortgruppen an der Kette
+**Freischaltung bestätigt (Ronny, 28.12.2026):** Nach den Änderungen vom 13.12. kommen wieder neue Begriffe dazu, es fühlt sich
+nicht mehr monoton an, „als ob man auf der Stelle treten würde". Schwellen so lassen. Die Kanji-Gruppen hängen hinter den Wortgruppen an der Kette
 (erste Kanji-Gruppe 数 öffnet nach みちあんない). Danach **Paket 6 iBj-Eigenwerbung** (klein, passt zum Ziel,
 Verkäufe anzustoßen), dann Play Store (TWA, derzeit zurückgestellt), zuletzt Gott-Level.
 Kanji-Ausbau in Tranchen (Richtung 500) ist vorbereitet: neue Einträge einfach an den Datenblock
