@@ -8,9 +8,9 @@ einzigen Datei `index.html`, kein Build und kein Server nötig.
 Das alte Projekt im übergeordneten Ordner bleibt unberührt; diese App nutzt einen
 eigenen Spielstand-Speicher (localStorage-Key `kana_dojo_v4`).
 
-## IST-Stand (13.12.2026, aktuellste Version live)
+## IST-Stand (28.12.2026, aktuellste Version live)
 Alle Änderungen sind auf GitHub gepusht und live unter https://darkorgron.github.io/kana-dojo/.
-Aktueller Service-Worker-Cache: `kana-dojo-v33`. Letzte Funktionsänderung: „💡-Erklärungen im Fortschritt-Tab" (13.12.2026).
+Aktueller Service-Worker-Cache: `kana-dojo-v34`. Letzte Funktionsänderung: „Fehlerliste und Missions-Kreise" (28.12.2026).
 Seit 05.12.2026 öffnet die nächste Gruppe auch dann, wenn **weniger als 10 freigeschaltete Einträge noch nicht in Box 5** sind
 (Abschnitt „✅ Zweite Freischalt-Grenze").
 Seit 20.09.2026 zeigt die Zeile über dem Quiz eine **Fortschritts-Pille** (Balken über alle 617 Einträge,
@@ -46,6 +46,9 @@ Am 13.12.2026 (Ronnys Befund: 7 Tage keine neuen Begriffe, 4. Geisha-Puzzle-Teil
 **80-%-Regel auf die letzten 20 Antworten je Gruppe**, Leitner-Übersicht über **alle** freigeschalteten Einträge mit
 „Im Training" und „Freigeschaltet: x von 48 Gruppen", **richtige Antworten je Figur** in Charakterauswahl und Puzzle-Tab
 (Cache `kana-dojo-v31`); danach **💡-Erklärungen** im Fortschritt-Tab als Overlay (Cache `kana-dojo-v32`).
+
+Am 28.12.2026 (Ronnys Ideen): **Fehlerliste zum Nachlesen** und **Tagesmissionen als drei Kreise** (Cache `kana-dojo-v34`,
+Abschnitt „✅ Fehlerliste und Missions-Kreise").
 
 **Play Store zurückgestellt (Ronny, 05.12.2026):** Veröffentlichung pausiert, weil gerade andere Wege
 gesucht werden, Verkäufe zu generieren. Ronny nutzt die App aktiv weiter.
@@ -209,6 +212,24 @@ Kette (10 Antworten, 80 %). Meisterschafts-Abzeichen je neuer Gruppe (`MASTERY_S
 **Tests:** Wortfrage zeigt 4 verschiedene Bedeutungen, genau eine richtig · Leitner-Box der alten
 Wörter unverändert nach Migration · Vorstellungs-Karte + Übungsfrage bei Wörtern · Buttons mit
 langen Bedeutungen brechen sauber um (375 px) · Profimodus 10 s bleibt.
+
+### ✅ Fehlerliste und Missions-Kreise (umgesetzt 28.12.2026)
+Cache `kana-dojo-v34`. Backup = Git-Historie (Vorstand `efc680e`).
+**Fehlerliste (Ronnys Idee: falsche Begriffe nachlesen):** Ansicht `#view-fehler`. Umschalter „📖 n" (`#fehler-toggle`) in der Leiste
+zwischen Fortschritts-Pille und „🔥 Profi" (Ronnys Wunsch), erneuter Tipp führt zurück ins Quiz; zusätzlich Zeile im Fortschritt-Tab.
+Je Eintrag Zeichen, Bedeutung/Lesung und „n× falsch" (seit Beginn, `cStats.a - cStats.c`), neueste zuerst; Tipp öffnet die 💡-Karte.
+**Nur die letzten 5 Kalendertage** inkl. heute (`FEHLER_TAGE`, Ronny: Liste sonst zu lang), Begriffe in Leitner-Box 5 entfallen.
+Neu im Spielstand: `S.fehlerZeit[char]` (Zeitpunkt des letzten Fehlers). ⚠️ Fehler von vor dem Update haben keinen Zeitpunkt, die
+Liste startet also leer. Übungsfragen zählen nicht. Die gerade offene Frage bleibt verdeckt (Regel wie bei der 💡-Karte).
+„🔥 Profi" aus der Liste heraus wechselt zuerst ins Quiz, sonst liefe der Countdown ungesehen.
+**Missions-Kreise:** `renderRinge(el)` für Quiz und Fortschritt-Tab, Reihenfolge 10 in Folge · 20 richtige · 30 Fragen (Feld `kurz` in
+`DAILY_QUESTS`, IDs und Ziele unverändert). Ring lädt sich auf, erfüllt = grün gefüllt mit weißem Haken. Der Kombo-Kreis zeigt die
+**beste Kombo des Tages** und fällt bei einem Fehler nicht zurück. ⚠️ Das Gerüst nicht bei jedem Aufruf neu bauen, sonst keine Animation.
+**Mitbehoben:** „Weiter →" war auch bei offener Frage sichtbar (`display:block` hob das `hidden`-Attribut auf) und übersprang sie
+beim Antippen; jetzt `#weiter-btn[hidden]{display:none;}`.
+**Getestet (Browser, 375×812):** Altspielstand ohne `fehlerZeit` · Kreise über echte Klick-Antworten · Tageswechsel leert die Kreise ·
+5-Tage-Grenze (Tag 5 drin, Tag 6 raus) · gemeisterter Begriff verschwindet · offene Frage verdeckt · Reset und Leerzustand · Button nur nach Fehler · kein horizontales
+Scrollen · keine JS-Fehler.
 
 ### ✅ 💡-Erklärungen im Fortschritt-Tab (umgesetzt 13.12.2026)
 Cache `kana-dojo-v32`. **Anlass (Ronny):** Die Erklärtexte in „Missionen" und „Leitner-Boxen" störten die Ansicht.

@@ -143,11 +143,37 @@ button{cursor:pointer;font-family:inherit;border:none;background:none;}
 #pro-timer-wrap{flex:1;height:8px;background:rgba(255,255,255,0.1);border-radius:4px;overflow:hidden;}
 #pro-timer{height:100%;width:100%;background:var(--green);transition:width 0.1s linear;}
 #pro-toggle.active{background:linear-gradient(135deg,#8b4513,#ff6b35);border-color:var(--gold);color:#fff;}
-/* Missions-Streifen unterm Quiz + Missions-Zeilen im Fortschritt */
-#mission-strip{max-width:340px;margin:14px auto 0;display:flex;flex-direction:column;gap:5px;padding:0 4px;}
-.mission-row{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:6px 10px;}
-.mission-label{flex:1;font-size:11px;color:var(--text);text-align:left;min-width:0;}
-.mission-count{font-size:10px;color:var(--dim);min-width:34px;text-align:right;}
+/* Tagesmissionen: unterm Quiz und im Fortschritt */
+/* 28.12.2026: drei Kreise nebeneinander – Aussenring laedt sich auf, erfuellt = gruen gefuellt mit weissem Haken */
+#mission-strip{max-width:340px;margin:18px auto 0;}
+.ringe{display:flex;justify-content:space-around;gap:8px;}
+.ring{flex:1;text-align:center;min-width:0;}
+.ring svg{display:block;width:72px;height:72px;margin:0 auto 5px;overflow:visible;}
+.ring-spur{fill:none;stroke:rgba(255,255,255,0.1);stroke-width:6;}
+.ring-stand{fill:none;stroke:var(--gold);stroke-width:6;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dashoffset 0.6s ease,stroke 0.3s;}
+.ring.leer .ring-stand{stroke-linecap:butt;}
+.ring-voll{fill:#1f9d4d;opacity:0;transform:scale(0.3);transform-origin:50% 50%;transition:opacity 0.3s 0.35s,transform 0.45s cubic-bezier(.3,1.6,.6,1) 0.35s;}
+.ring-haken{fill:none;stroke:#fff;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:100;stroke-dashoffset:100;opacity:0;transition:stroke-dashoffset 0.35s ease 0.6s,opacity 0.01s 0.6s;}
+.ring-zahl{fill:var(--gold);font-size:22px;font-weight:700;text-anchor:middle;transition:opacity 0.2s;}
+.ring.fertig .ring-stand{stroke:#1f9d4d;}
+.ring.fertig .ring-voll{opacity:1;transform:scale(1);}
+.ring.fertig .ring-haken{stroke-dashoffset:0;opacity:1;}
+.ring.fertig .ring-zahl{opacity:0;}
+.ring-label{font-size:12px;color:var(--text);line-height:1.25;}
+/* 28.12.2026: Fehlerliste zum Nachlesen */
+.fehler-link{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;padding:10px 14px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font-size:13px;text-align:left;}
+.fehler-link b{color:var(--gold);}
+#fehler-toggle{white-space:nowrap;}
+#fehler-toggle b{color:var(--gold);margin-left:5px;}
+#fehler-toggle b:empty{display:none;}
+#fehler-toggle.active{background:var(--gold-dim);border-color:var(--gold);}
+.fehler-h{font-size:13px;color:var(--gold);margin:18px 0 8px;}
+.fehler-row{display:flex;align-items:center;gap:12px;width:100%;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:7px;text-align:left;color:var(--text);}
+.fehler-char{flex:0 0 40%;font-size:24px;line-height:1.2;color:#f5f0e8;overflow-wrap:anywhere;}
+.fehler-char.lang{font-size:15px;}
+.fehler-info{flex:1;min-width:0;font-size:14px;line-height:1.35;overflow-wrap:anywhere;}
+.fehler-info small{display:block;font-size:12px;color:var(--muted);}
+.fehler-n{font-size:12px;color:var(--danger);white-space:nowrap;}
 #char-display{color:#f5f0e8;text-shadow:0 2px 12px rgba(232,200,122,0.2);text-align:center;padding:0 8px;line-height:1.1;}
 #char-meta{font-size:10px;color:var(--dim);margin-top:10px;letter-spacing:1px;}
 
@@ -156,6 +182,7 @@ button{cursor:pointer;font-family:inherit;border:none;background:none;}
 
 /* Answers */
 #answers{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+#weiter-btn[hidden]{display:none;}
 #weiter-btn{display:block;width:100%;margin-top:14px;padding:16px;border:none;border-radius:14px;background:var(--gold);color:#1a1408;font-size:18px;font-weight:700;cursor:pointer;animation:fadeIn 0.25s ease both;}
 /* Paket G: deutsche Bedeutungen sind laenger als Romaji – Umbruch erlauben, gleiche Hoehe je Zeile */
 #answers .ans-btn{white-space:normal;overflow-wrap:anywhere;min-height:56px;line-height:1.25;padding-left:10px;padding-right:10px;}
@@ -349,6 +376,7 @@ button{cursor:pointer;font-family:inherit;border:none;background:none;}
       <div class="gesamt-zahl"><b id="gesamt-n-gesamt">0</b><span>insgesamt</span></div>
     </div>
   </button>
+  <button class="script-btn" id="fehler-toggle" onclick="toggleFehler()" title="Meine Fehler" aria-label="Meine Fehler">📖<b id="fehler-anzahl"></b></button>
   <button class="script-btn" id="pro-toggle" onclick="toggleProMode()">🔥 Profi</button>
 </div>
 
@@ -377,6 +405,12 @@ button{cursor:pointer;font-family:inherit;border:none;background:none;}
     <div id="mission-strip"></div>
   </div>
 
+  <!-- Fehlerliste (28.12.2026): falsch beantwortete Begriffe der letzten 5 Tage zum Nachlesen -->
+  <div id="view-fehler" style="display:none">
+    <h2 class="view-h sec-h" style="font-size:20px">📖 Meine Fehler<button class="info-lampe" onclick="openInfo('fehler')" aria-label="Erklärung Fehlerliste" title="Erklärung">💡</button></h2>
+    <div id="fehler-liste"></div>
+  </div>
+
   <!-- Progress View -->
   <div id="view-progress" style="display:none">
     <h2 class="view-h">📊 Dein Fortschritt</h2>
@@ -391,6 +425,7 @@ button{cursor:pointer;font-family:inherit;border:none;background:none;}
     </div>
     <h3 class="sec-h">Missionen<button class="info-lampe" onclick="openInfo('missionen')" aria-label="Erklärung Missionen" title="Erklärung">💡</button></h3>
     <div id="mission-list" style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:16px;"></div>
+    <div id="fehler-progress" style="margin-bottom:16px"></div>
     <h3 class="sec-h">Leitner-Boxen<button class="info-lampe" onclick="openInfo('leitner')" aria-label="Erklärung Leitner-Boxen" title="Erklärung">💡</button></h3>
     <div id="leitner-summary" style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:16px;"></div>
     <h3 style="color:var(--gold);margin-bottom:10px;font-size:15px;">Verlauf – letzte 14 Tage</h3>
@@ -1189,9 +1224,9 @@ function flipGesamt(){
 // sind entfallen – ihre Rolle übernehmen die Meisterschafts-Abzeichen weiter unten,
 // die schärfer definiert sind (alle Zeichen einer Gruppe in Leitner-Box 5).
 const DAILY_QUESTS=[
-  {id:'dq30',    label:'30 Fragen beantworten',    target:30, val:s=>s.dailyTotal},
-  {id:'dq20ok',  label:'20 richtige Antworten',    target:20, val:s=>s.dailyCorrect},
-  {id:'dqCombo', label:'Eine 10er-Kombo schaffen', target:10, val:s=>s.dailyBestCombo||0},
+  {id:'dqCombo', label:'Eine 10er-Kombo schaffen', kurz:'10 in Folge', target:10, val:s=>s.dailyBestCombo||0},
+  {id:'dq20ok',  label:'20 richtige Antworten',    kurz:'20 richtige', target:20, val:s=>s.dailyCorrect},
+  {id:'dq30',    label:'30 Fragen beantworten',    kurz:'30 Fragen',   target:30, val:s=>s.dailyTotal},
 ];
 
 // Nach jeder Antwort: erfüllte Tagesquests einsammeln (gibt Toast-Einträge zurück)
@@ -1575,7 +1610,7 @@ const MILESTONE_CFG={
 
 // ── STATE ─────────────────────────────────────────────────────────────────────
 const SK='kana_dojo_v4';
-function defaultState(){return{total:0,correct:0,streak:0,lastDate:null,combo:0,bestCombo:0,unlocked:['あ行'],gStats:{},cStats:{},badges:[],script:'both',dailyTotal:0,dailyDate:null,dailyCorrect:0,daysLearned:0,character:null,charStats:{},charOk:{},sound:true,history:{},box:{},recent:[],seen:{},myMnemo:{},dailyBestCombo:0,dailyClaimed:[],proDate:null,proHearts:3,proStats:{a:0,c:0},perfectDays:0,perfectEvalDate:null,puzzleShown:0,gRecent:{}};}
+function defaultState(){return{total:0,correct:0,streak:0,lastDate:null,combo:0,bestCombo:0,unlocked:['あ行'],gStats:{},cStats:{},badges:[],script:'both',dailyTotal:0,dailyDate:null,dailyCorrect:0,daysLearned:0,character:null,charStats:{},charOk:{},sound:true,history:{},box:{},recent:[],seen:{},myMnemo:{},dailyBestCombo:0,dailyClaimed:[],proDate:null,proHearts:3,proStats:{a:0,c:0},perfectDays:0,perfectEvalDate:null,puzzleShown:0,gRecent:{},fehlerZeit:{}};}
 
 let S=defaultState();
 (()=>{try{const d=localStorage.getItem(SK);if(d){const parsed=JSON.parse(d);S={...defaultState(),...parsed};}}catch(e){}
@@ -1793,6 +1828,8 @@ function proResetIfNewDay(){
   if(S.proDate!==t){S.proDate=t;S.proHearts=3;save();}
 }
 function toggleProMode(){
+  // aus der Fehlerliste heraus zurueck ins Quiz, sonst liefe der Countdown ungesehen
+  if(document.getElementById('view-fehler').style.display==='block')switchView('quiz');
   proResetIfNewDay();
   const fl=document.getElementById('feedback-line');
   if(!proMode&&S.proHearts<=0){
@@ -1945,6 +1982,8 @@ function renderQuestion(){
   const introShown=maybeShowIntro(q);
   practiceQ=introShown;
   renderMissionStrip();
+  // Liste offen, waehrend die naechste Frage automatisch kommt: neu zeichnen, damit sie verdeckt ist
+  if(document.getElementById('view-fehler').style.display==='block')renderFehler();
   renderGesamtBalken();
   if(!introShown)startProTimer();
 }
@@ -2061,6 +2100,7 @@ function handleAnswer(pick,btn){
   const q=currentQ.q;
   const cs=S.cStats[q.char]||(S.cStats[q.char]={a:0,c:0});
   cs.a++;if(isOk)cs.c++;
+  if(!isOk){if(!S.fehlerZeit)S.fehlerZeit={};S.fehlerZeit[q.char]=Date.now();}   // fuer die Fehlerliste
   const gs=S.gStats[q.group]||(S.gStats[q.group]={a:0,c:0});
   gs.a++;if(isOk)gs.c++;
   if(!S.gRecent)S.gRecent={};
@@ -2171,14 +2211,16 @@ function showBadgeToast(badges){
 
 // ── VIEWS ─────────────────────────────────────────────────────────────────────
 function switchView(v){
-  ['quiz','progress','badges','puzzle'].forEach(n=>{
+  ['quiz','progress','badges','puzzle','fehler'].forEach(n=>{
     document.getElementById('view-'+n).style.display=n===v?'block':'none';
   });
   document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.view===v));
-  document.getElementById('script-bar').style.display=v==='quiz'?'flex':'none';
+  document.getElementById('script-bar').style.display=(v==='quiz'||v==='fehler')?'flex':'none';
+  document.getElementById('fehler-toggle').classList.toggle('active',v==='fehler');
   if(v==='progress')renderProgress();
   if(v==='badges')renderBadges();
   if(v==='puzzle')renderPuzzle();
+  if(v==='fehler')renderFehler();
 }
 
 function renderProgress(){
@@ -2191,6 +2233,7 @@ function renderProgress(){
   document.getElementById('p-today').textContent=S.dailyTotal;
   document.getElementById('p-perfect').textContent=(S.perfectDays||0);
   renderMissions();
+  renderFehlerLinks();
   renderLeitner();
   renderHistory();
   const gl=document.getElementById('group-list');
@@ -2216,19 +2259,81 @@ function renderProgress(){
   });
 }
 
-// Missions-Streifen unterm Quiz: zeigt die erste offene Tagesquest und die
-// Reihen-Mission der aktuellen Gruppe – Fortschritt immer im Blick
+// Tagesmissionen als drei Kreise (28.12.2026), unterm Quiz und im Fortschritt-Tab identisch.
+// Das Geruest wird nur einmal gebaut, danach aendern sich nur Werte – sonst liefe die
+// Auflade-Animation nicht (neu eingesetzte Elemente haben keinen Vorher-Zustand).
+function renderRinge(el){
+  if(!el.querySelector('.ringe')){
+    el.innerHTML='<div class="ringe">'+DAILY_QUESTS.map(dq=>`<div class="ring" data-id="${dq.id}" role="img">
+      <svg viewBox="0 0 72 72" aria-hidden="true"><circle class="ring-spur" cx="36" cy="36" r="32"/><circle class="ring-voll" cx="36" cy="36" r="32"/><circle class="ring-stand" cx="36" cy="36" r="32" pathLength="100"/><text class="ring-zahl" x="36" y="44"></text><path class="ring-haken" pathLength="100" d="M22 37 L32 47 L51 27"/></svg>
+      <div class="ring-label">${dq.kurz}</div></div>`).join('')+'</div>';
+    void el.offsetWidth;
+  }
+  DAILY_QUESTS.forEach(dq=>{
+    const done=(S.dailyClaimed||[]).includes(dq.id);
+    const cur=done?dq.target:Math.min(dq.val(S),dq.target);
+    const ring=el.querySelector('[data-id="'+dq.id+'"]');
+    ring.classList.toggle('fertig',done);
+    ring.classList.toggle('leer',cur===0);
+    ring.querySelector('.ring-stand').style.strokeDashoffset=100-cur/dq.target*100;
+    ring.querySelector('.ring-zahl').textContent=cur;
+    ring.setAttribute('aria-label',dq.label+': '+(done?'erfüllt':cur+' von '+dq.target));
+  });
+}
 function renderMissionStrip(){
   const el=document.getElementById('mission-strip');
   if(!el)return;
   if(!currentQ){el.innerHTML='';return;}
-  // Seit Paket E: alle drei Tagesquests statt einer Quest plus Reihen-Serie
-  el.innerHTML=DAILY_QUESTS.map(dq=>{
-    const done=(S.dailyClaimed||[]).includes(dq.id);
-    const cur=done?dq.target:Math.min(dq.val(S),dq.target);
-    const p=Math.round(cur/dq.target*100);
-    return `<div class="mission-row"><span class="mission-label">${done?'✅':'🎯'} ${dq.label}</span><div class="progress-bar-wrap" style="flex:0 0 64px;width:auto"><div class="progress-bar" style="width:${p}%;background:${p>=100?'var(--green)':'var(--gold)'}"></div></div><span class="mission-count">${cur}/${dq.target}</span></div>`;
-  }).join('');
+  renderRinge(el);
+  renderFehlerLinks();
+}
+
+// ── FEHLERLISTE (28.12.2026) ──────────────────────────────────────────────────
+// Zeigt Begriffe, deren letzter Fehler (S.fehlerZeit) hoechstens FEHLER_TAGE Kalendertage her ist (heute
+// zaehlt mit) und die noch nicht gemeistert sind (Box 5). Die Fehlerzahl kommt aus S.cStats (seit Beginn).
+// Fehler von vor dem Update haben keinen Zeitpunkt und erscheinen deshalb nicht.
+const FEHLER_TAGE=5;
+function fehlerEintraege(){
+  const zeit=S.fehlerZeit||{};
+  const ab=dateOffset(1-FEHLER_TAGE);
+  return ALL_KANA.filter(k=>zeit[k.char]&&fmtLocal(new Date(zeit[k.char]))>=ab&&((S.box&&S.box[k.char])||0)<5)
+    .map(k=>{const st=S.cStats[k.char];return{k,n:st?st.a-st.c:1,t:zeit[k.char]};})
+    .sort((a,b)=>b.t-a.t);
+}
+function renderFehlerLinks(){
+  const n=fehlerEintraege().length;
+  document.getElementById('fehler-anzahl').textContent=n||'';
+  document.getElementById('fehler-progress').innerHTML=n?`<button class="fehler-link" onclick="openFehler()"><span>📖 Meine Fehler nachlesen</span><b>${n} →</b></button>`:'';
+}
+function openFehler(){switchView('fehler');window.scrollTo(0,0);}
+// Button in der Leiste: Quiz <-> Fehlerliste
+function toggleFehler(){
+  if(document.getElementById('view-fehler').style.display==='block')switchView('quiz');else openFehler();
+}
+function renderFehler(){
+  const el=document.getElementById('fehler-liste');
+  const alle=fehlerEintraege();
+  el.innerHTML='';
+  if(!alle.length){el.innerHTML=`<p class="view-sub">Keine offenen Fehler in den letzten ${FEHLER_TAGE} Tagen 🌸</p>`;return;}
+  const heute=getToday();
+  const istHeute=e=>fmtLocal(new Date(e.t))===heute;
+  [['Heute',alle.filter(istHeute)],['Letzte Tage',alle.filter(e=>!istHeute(e))]].forEach(([titel,liste])=>{
+    if(!liste.length)return;
+    const h=document.createElement('h3');h.className='fehler-h';h.textContent=titel+' ('+liste.length+')';
+    el.appendChild(h);
+    liste.forEach(({k,n})=>{
+      // Gleiche Regel wie bei der 💡-Karte: die gerade offene Frage wird hier nicht verraten
+      const offen=!answering&&currentQ&&currentQ.q.char===k.char;
+      const lesung=istKanji(k)?k.reading+' · '+k.romaji:k.romaji;
+      const b=document.createElement('button');
+      b.className='fehler-row';
+      b.innerHTML=`<span class="fehler-char${k.char.length>4?' lang':''}" lang="ja">${k.char}</span>
+        <span class="fehler-info">${offen?'<small>🔒 wird gerade abgefragt</small>':istWort(k)?k.de+'<small>'+lesung+'</small>':lesung}</span>
+        <span class="fehler-n">${n}× falsch</span>`;
+      b.onclick=()=>openIntro(k,true);
+      el.appendChild(b);
+    });
+  });
 }
 
 // Missions-Übersicht im Fortschritt-Tab: seit Paket E nur noch die Tagesquests.
@@ -2240,6 +2345,11 @@ const INFO_TEXTE={
     <p><b>Tagesquests</b> – drei Aufgaben, jeden Tag neu um 00:00 Uhr (Gerätezeit). Ist eine erfüllt, erscheint eine Meldung und sie wird abgehakt.</p>
     <p>Es zählen nur <b>gewertete</b> Antworten. Die Übungsfrage direkt nach der Vorstellung eines neuen Begriffs zählt nicht mit.</p>
     <p><b>Meisterschaft</b> – eine Gruppe ist gemeistert, wenn <b>alle</b> ihre Einträge in Leitner-Box 5 liegen. Dafür gibt es je Gruppe ein Abzeichen.</p>`}),
+  fehler:()=>({titel:'📖 Meine Fehler',text:`
+    <p>Hier stehen die Begriffe, die du in den letzten ${FEHLER_TAGE} Tagen falsch hattest – die neuesten zuerst. „n× falsch" zählt alle Fehler seit Beginn.</p>
+    <p><b>Antippen</b> öffnet die Karte mit Lösung, Eselsbrücke (bei Kana) und deiner eigenen Merkhilfe.</p>
+    <p>Ein Begriff verschwindet nach ${FEHLER_TAGE} Tagen ohne neuen Fehler oder sobald er <b>gemeistert</b> ist (Leitner-Box 5). Bei einem neuen Fehler kommt er zurück.</p>
+    <p>Die gerade offene Quizfrage bleibt verdeckt. Übungsfragen zählen nicht mit.</p>`}),
   leitner:()=>({titel:'📦 Leitner-Boxen',text:`
     <p>Jeder freigeschaltete Begriff – Kana, Wörter und Kanji – liegt in einer Box. <b>Neu</b> heißt: freigeschaltet, aber noch nie gefragt.</p>
     <p><b>Richtig</b> → eine Box höher. <b>Falsch</b> → zurück in Box 1. Box 5 heißt <b>gemeistert</b>.</p>
@@ -2262,21 +2372,12 @@ function closeInfo(){document.getElementById('info-overlay').classList.remove('o
 function renderMissions(){
   const el=document.getElementById('mission-list');
   if(!el)return;
-  let html='<div style="font-size:12px;color:var(--gold);margin-bottom:6px;">Tagesquests</div>';
-  DAILY_QUESTS.forEach(dq=>{
-    const done=(S.dailyClaimed||[]).includes(dq.id);
-    const cur=Math.min(dq.val(S),dq.target);
-    const p=done?100:Math.round(cur/dq.target*100);
-    html+=`<div class="mission-row" style="border:none;padding:3px 0;background:none">
-      <span class="mission-label">${done?'✅':'🎯'} ${dq.label}</span>
-      <div class="progress-bar-wrap" style="flex:0 0 64px;width:auto"><div class="progress-bar" style="width:${p}%;background:${p>=100?'var(--green)':'var(--gold)'}"></div></div>
-      <span class="mission-count">${done?dq.target:cur}/${dq.target}</span></div>`;
-  });
+  if(!el.querySelector('.ringe'))el.innerHTML='<div id="mission-ringe"></div><div id="mission-meister" style="font-size:12px;color:var(--muted);margin-top:14px;"></div>';
+  renderRinge(document.getElementById('mission-ringe'));
   const mengen=masterySets();
   const geschafft=BADGES.filter(x=>mengen[x.id]&&S.badges.includes(x.id)).length;
   const gesamt=Object.keys(mengen).length;
-  html+=`<div style="font-size:11px;color:var(--dim);margin-top:10px;">🏆 Meisterschaft: ${geschafft} von ${gesamt} Gruppen komplett in Leitner-Box 5</div>`;
-  el.innerHTML=html;
+  document.getElementById('mission-meister').textContent=`🏆 Meisterschaft: ${geschafft} von ${gesamt} Gruppen komplett in Leitner-Box 5`;
 }
 
 // Leitner-Übersicht: wie viele Zeichen in welcher Box liegen (nur Einzel-Kana,
