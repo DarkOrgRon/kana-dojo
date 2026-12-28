@@ -20,9 +20,9 @@ Hiragana → Katakana → Wörter → Kanji (Abschnitt „✅ Lernpfad linear").
 Neu seit 15.09.2026: Tab 🧩 Puzzle-Bild (F), 256 Kana-Wörter mit **deutscher Bedeutung** in 9 Gruppen (G)
 und **153 Schilder-Kanji-Wörter in 7 Gruppen mit zwei Fragetypen** (H). Deployed sind die Ausbau-Pakete 1–5
 (08.08.2026), die Pakete A–E (21.08.2026) sowie F, G und H (15.09.2026). Badge-Gesamtzahl: **141**.
-Dateigröße `index.html`: ca. 325 KB (Stand 13.12.2026) (davon ~155 KB Sprite-Raster, ~40 KB Wort-/Kanji-Daten).
+Dateigröße `index.html`: ca. 335 KB (Stand 28.12.2026) (davon ~155 KB Sprite-Raster, ~40 KB Wort-/Kanji-Daten).
 
-## ⏭️ WO WEITERMACHEN (Stand 13.12.2026)
+## ⏭️ WO WEITERMACHEN (Stand 28.12.2026)
 Ronny hat die App drei Wochen getestet: **„für das Erlernen der Kana sehr gut"**. Am 15.09.2026
 wurden die nächsten Schritte entschieden (Abschnitt „📋 Ausbauplan Herbst 2026" unten) und
 **Pakete F, G und H am 15.09. umgesetzt**, am 18.09.2026 nach Ronnys Test („macht wirklich viel Spaß,
@@ -53,9 +53,10 @@ Abschnitt „✅ Fehlerliste und Missions-Kreise").
 **Play Store zurückgestellt (Ronny, 05.12.2026):** Veröffentlichung pausiert, weil gerade andere Wege
 gesucht werden, Verkäufe zu generieren. Ronny nutzt die App aktiv weiter.
 
-**Nächster Schritt:** Ronny testet ab 13.12.2026 einige Tage auf dem Handy, ob die Freischaltung jetzt
-greift (Fortschritt-Tab: „Im Training", „Freigeschaltet") und wie sich die Änderungen anfühlen. Bei Rückmeldung
-zuerst seinen Befund gegen diese Zahlen prüfen. Die Kanji-Gruppen hängen hinter den Wortgruppen an der Kette
+**Nächster Schritt:** Ronny testet seit 28.12.2026 einige Tage auf dem Handy, wie sich Fehlerliste (📖 in der Leiste, letzte
+5 Tage) und Missions-Kreise anfühlen, und gibt dann Feedback. Erster Eindruck: „Sieht gut aus." Bis dahin nichts Neues bauen.
+Die Rückmeldung zur Freischaltung (Änderungen vom 13.12.: „Im Training", „Freigeschaltet") steht noch aus; bei einem Befund
+zuerst gegen diese Zahlen prüfen. Die Kanji-Gruppen hängen hinter den Wortgruppen an der Kette
 (erste Kanji-Gruppe 数 öffnet nach みちあんない). Danach **Paket 6 iBj-Eigenwerbung** (klein, passt zum Ziel,
 Verkäufe anzustoßen), dann Play Store (TWA, derzeit zurückgestellt), zuletzt Gott-Level.
 Kanji-Ausbau in Tranchen (Richtung 500) ist vorbereitet: neue Einträge einfach an den Datenblock
@@ -214,7 +215,7 @@ Wörter unverändert nach Migration · Vorstellungs-Karte + Übungsfrage bei Wö
 langen Bedeutungen brechen sauber um (375 px) · Profimodus 10 s bleibt.
 
 ### ✅ Fehlerliste und Missions-Kreise (umgesetzt 28.12.2026)
-Cache `kana-dojo-v34`. Backup = Git-Historie (Vorstand `efc680e`).
+Cache `kana-dojo-v34`, Commit `dd26951`. Backup = Git-Historie (Vorstand `efc680e`).
 **Fehlerliste (Ronnys Idee: falsche Begriffe nachlesen):** Ansicht `#view-fehler`. Umschalter „📖 n" (`#fehler-toggle`) in der Leiste
 zwischen Fortschritts-Pille und „🔥 Profi" (Ronnys Wunsch), erneuter Tipp führt zurück ins Quiz; zusätzlich Zeile im Fortschritt-Tab.
 Je Eintrag Zeichen, Bedeutung/Lesung und „n× falsch" (seit Beginn, `cStats.a - cStats.c`), neueste zuerst; Tipp öffnet die 💡-Karte.
@@ -230,6 +231,8 @@ beim Antippen; jetzt `#weiter-btn[hidden]{display:none;}`.
 **Getestet (Browser, 375×812):** Altspielstand ohne `fehlerZeit` · Kreise über echte Klick-Antworten · Tageswechsel leert die Kreise ·
 5-Tage-Grenze (Tag 5 drin, Tag 6 raus) · gemeisterter Begriff verschwindet · offene Frage verdeckt · Reset und Leerzustand · Button nur nach Fehler · kein horizontales
 Scrollen · keine JS-Fehler.
+**Live-Prüfung:** GitHub-Pages-Deployment erfolgreich, `sw.js` live mit v34. Byte-Vergleich nicht möglich: Die Cloud-Sitzung darf
+`darkorgron.github.io` per `curl` nicht abrufen (Domain-Zulassungsliste); Ersatz: `gh api …/deployments` und WebFetch auf `sw.js`.
 
 ### ✅ 💡-Erklärungen im Fortschritt-Tab (umgesetzt 13.12.2026)
 Cache `kana-dojo-v32`. **Anlass (Ronny):** Die Erklärtexte in „Missionen" und „Leitner-Boxen" störten die Ansicht.
