@@ -8,7 +8,7 @@ einzigen Datei `index.html`, kein Build und kein Server nötig.
 Das alte Projekt im übergeordneten Ordner bleibt unberührt; diese App nutzt einen
 eigenen Spielstand-Speicher (localStorage-Key `kana_dojo_v4`).
 
-## IST-Stand (28.12.2026, aktuellste Version live)
+## IST-Stand (29.12.2026, aktuellste Version live)
 Alle Änderungen sind auf GitHub gepusht und live unter https://darkorgron.github.io/kana-dojo/.
 Aktueller Service-Worker-Cache: `kana-dojo-v35`. Letzte Funktionsänderung: „Startbildschirm mit Marke" (29.12.2026).
 Seit 05.12.2026 öffnet die nächste Gruppe auch dann, wenn **weniger als 10 freigeschaltete Einträge noch nicht in Box 5** sind
@@ -20,9 +20,9 @@ Hiragana → Katakana → Wörter → Kanji (Abschnitt „✅ Lernpfad linear").
 Neu seit 15.09.2026: Tab 🧩 Puzzle-Bild (F), 256 Kana-Wörter mit **deutscher Bedeutung** in 9 Gruppen (G)
 und **153 Schilder-Kanji-Wörter in 7 Gruppen mit zwei Fragetypen** (H). Deployed sind die Ausbau-Pakete 1–5
 (08.08.2026), die Pakete A–E (21.08.2026) sowie F, G und H (15.09.2026). Badge-Gesamtzahl: **141**.
-Dateigröße `index.html`: ca. 335 KB (Stand 28.12.2026) (davon ~155 KB Sprite-Raster, ~40 KB Wort-/Kanji-Daten).
+Dateigröße `index.html`: ca. 345 KB (Stand 29.12.2026) (davon ~155 KB Sprite-Raster, ~40 KB Wort-/Kanji-Daten).
 
-## ⏭️ WO WEITERMACHEN (Stand 28.12.2026)
+## ⏭️ WO WEITERMACHEN (Stand 29.12.2026)
 Ronny hat die App drei Wochen getestet: **„für das Erlernen der Kana sehr gut"**. Am 15.09.2026
 wurden die nächsten Schritte entschieden (Abschnitt „📋 Ausbauplan Herbst 2026" unten) und
 **Pakete F, G und H am 15.09. umgesetzt**, am 18.09.2026 nach Ronnys Test („macht wirklich viel Spaß,
@@ -50,15 +50,18 @@ Am 13.12.2026 (Ronnys Befund: 7 Tage keine neuen Begriffe, 4. Geisha-Puzzle-Teil
 Am 28.12.2026 (Ronnys Ideen): **Fehlerliste zum Nachlesen** und **Tagesmissionen als drei Kreise** (Cache `kana-dojo-v34`,
 Abschnitt „✅ Fehlerliste und Missions-Kreise").
 
-**Play Store zurückgestellt (Ronny, 05.12.2026):** Veröffentlichung pausiert, weil gerade andere Wege
-gesucht werden, Verkäufe zu generieren. Ronny nutzt die App aktiv weiter.
+Am 29.12.2026 (Ronnys Idee): **Startbildschirm mit Marke** (Cache `kana-dojo-v35`, Abschnitt „✅ Startbildschirm mit Marke").
 
-**Nächster Schritt:** Ronny testet seit 28.12.2026 einige Tage auf dem Handy, wie sich Fehlerliste (📖 in der Leiste, letzte
-5 Tage) und Missions-Kreise anfühlen, und gibt dann Feedback. Erster Eindruck: „Sieht gut aus." Bis dahin nichts Neues bauen.
+**Play Store wieder aufgenommen (Ronny, 29.12.2026;** war seit 05.12.2026 zurückgestellt**):** Stand im Abschnitt „🏪 Play Store" unten.
+
+**Nächster Schritt:** Auf Ronnys Feedback warten, bis dahin nichts Neues bauen. Er testet auf dem Handy
+(1) den Startbildschirm: Sind 3 s zu lang, reicht die kurze Fassung, stört ein zusätzlicher Android-Startbildschirm davor?
+(2) weiterhin Fehlerliste (📖, letzte 5 Tage) und Missions-Kreise. Parallel läuft die Kontoprüfung bei Google.
+Die App-Vorbereitung für den Store beginnt erst, wenn das Konto fertig ist und Ronny Bescheid gibt (seine Vorgabe vom 29.12.2026).
 **Freischaltung bestätigt (Ronny, 28.12.2026):** Nach den Änderungen vom 13.12. kommen wieder neue Begriffe dazu, es fühlt sich
 nicht mehr monoton an, „als ob man auf der Stelle treten würde". Schwellen so lassen. Die Kanji-Gruppen hängen hinter den Wortgruppen an der Kette
 (erste Kanji-Gruppe 数 öffnet nach みちあんない). Paket 6 (Eigenwerbung) ist seit 29.12.2026 als Startbildschirm umgesetzt (passt zum Ziel,
-Verkäufe anzustoßen), dann Play Store (TWA, derzeit zurückgestellt), zuletzt Gott-Level.
+Verkäufe anzustoßen), dann Play Store (TWA), zuletzt Gott-Level.
 Kanji-Ausbau in Tranchen (Richtung 500) ist vorbereitet: neue Einträge einfach an den Datenblock
 anhängen, ggf. neue Gruppe in `KANJI_GROUPS`/`GROUP_ORDER`/`masterySets`/`badges_bauen.py` (Tabelle `KG`).
 
@@ -71,6 +74,19 @@ Reihenfolge:
 6. **Gott-Level** (mit Kanji in der Bedingung)
 Gestrichen: ~~Paket 7 Tastatur-Eingabe~~ (15.09.), ~~Effekt-Sprites~~ (15.09.).
 Fernziel unverändert: Registrierung/Accounts über Shopify mit Bonuspunkten als Shop-Rabattcodes.
+
+## 🏪 Play Store (Stand 29.12.2026)
+Ausführliche Anleitung zur Kontoanmeldung (auch als Vorlage für Conversion Junkies): Odoo-Karte 817 „Kana App", Notizen vom 29.12.2026.
+**Konto:** Organisationskonto der iBj - inspired by Japan GmbH ist angelegt und bezahlt. Erledigt: Händlerstatus, Website-Bestätigung,
+Handelsregisterauszug und Identitätsnachweis hochgeladen. **Offen:** Google prüft Organisation und Identität (einige Tage, Ergebnis per
+E-Mail), danach Telefonnummern bestätigen (Ronny), erst dann lässt sich eine App anlegen.
+**Domain:** `kana.inspired-by-japan.com` zeigt per CNAME auf GitHub Pages, bei GitHub und in der Search Console bestätigt. Im Repo noch **nicht**
+aktiviert. ⚠️ Der Spielstand hängt an der Domain: **zuerst Export/Import bauen**, dann umziehen.
+**Leitlinien (Ronny, 29.12.2026):** kostenlos, keine Einnahmen, möglichst keine Datenerhebung. Das Fernziel „Registrierung über Shopify"
+widerspricht dem und ist nach dem Launch neu zu entscheiden (Vorschlag Claude: Rabattcode ohne Anmeldung als Belohnung).
+**App-Vorbereitung (noch nicht begonnen):** Spielstand-Export/Import · Schriften lokal statt Google Fonts · Netzwerk-Timeout im Service Worker
+(Ladehänger beim Start) · eigenes Maskable-Icon · Datenschutzseite · `assetlinks.json`, Bubblewrap/TWA · Store-Texte und Screenshots.
+**Offene Entscheidung:** Paketname, Vorschlag `com.inspiredbyjapan.kanadojo` (später nicht mehr änderbar, Ronnys Okay fehlt).
 
 ## 📋 Ausbauplan Herbst 2026: Puzzle, Wortschatz, Kanji (Stand 15.09.2026 – NICHT umgesetzt)
 Grundlage: Ronnys Testlauf 21.08.–15.09.2026 und seine Entscheidungen vom 15.09.2026.
@@ -215,7 +231,7 @@ Wörter unverändert nach Migration · Vorstellungs-Karte + Übungsfrage bei Wö
 langen Bedeutungen brechen sauber um (375 px) · Profimodus 10 s bleibt.
 
 ### ✅ Startbildschirm mit Marke (umgesetzt 29.12.2026, ersetzt Paket 6)
-Cache `kana-dojo-v35`. Backup = Git-Historie (Vorstand `4efb21a`).
+Cache `kana-dojo-v35`, Commit `58463f6`. Backup = Git-Historie (Vorstand `4efb21a`).
 **Idee (Ronny):** Marke bei jedem Öffnen zeigen, ohne den Lernfluss zu stören. **Entscheidungen (29.12.2026):** kein vorgetäuschter
 Ladebalken, sondern Pinsel-Animation 道; 3 s nur beim ersten Start am Tag, danach 1,2 s; Tippen überspringt; **kein** Hinweis mehr alle
 50 Fragen (Paket 6 damit erledigt); Rabattcodes nicht hier, sondern später als Belohnung (z. B. Puzzle-Bild komplett).
@@ -227,6 +243,8 @@ pagode = 0027 BILD34_C, torii = 0027 BILD35_B, schrein = 0027 BILD47_B, burg = 0
 道 = Umriss aus der Schrift Yuji Syuku (SIL Open Font License), Strichfolge über 12 Masken-Pfade.
 **Getestet (375×812, 360×800, 320×568, 1280×800):** 3,0 s / 1,2 s gemessen · Tippen überspringt und löst dahinter nichts aus ·
 Spielstand unberührt · kein Querscrollen · keine JS-Fehler · 31 bestehende Prüfungen weiter grün.
+**Live-Prüfung:** Deployment `success`, `sw.js` live mit v35. ⚠️ WebFetch liefert für bekannte Adressen eine alte gespeicherte Kopie, deshalb mit
+`?v=35` abfragen. Der Startbildschirm erscheint nur beim Neustart der App, nicht beim Zurückholen aus dem Hintergrund.
 
 ### ✅ Fehlerliste und Missions-Kreise (umgesetzt 28.12.2026)
 Cache `kana-dojo-v34`, Commit `dd26951`. Backup = Git-Historie (Vorstand `efc680e`).
