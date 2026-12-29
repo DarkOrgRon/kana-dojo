@@ -10,7 +10,7 @@ eigenen Spielstand-Speicher (localStorage-Key `kana_dojo_v4`).
 
 ## IST-Stand (28.12.2026, aktuellste Version live)
 Alle Änderungen sind auf GitHub gepusht und live unter https://darkorgron.github.io/kana-dojo/.
-Aktueller Service-Worker-Cache: `kana-dojo-v34`. Letzte Funktionsänderung: „Fehlerliste und Missions-Kreise" (28.12.2026).
+Aktueller Service-Worker-Cache: `kana-dojo-v35`. Letzte Funktionsänderung: „Startbildschirm mit Marke" (29.12.2026).
 Seit 05.12.2026 öffnet die nächste Gruppe auch dann, wenn **weniger als 10 freigeschaltete Einträge noch nicht in Box 5** sind
 (Abschnitt „✅ Zweite Freischalt-Grenze").
 Seit 20.09.2026 zeigt die Zeile über dem Quiz eine **Fortschritts-Pille** (Balken über alle 617 Einträge,
@@ -57,7 +57,7 @@ gesucht werden, Verkäufe zu generieren. Ronny nutzt die App aktiv weiter.
 5 Tage) und Missions-Kreise anfühlen, und gibt dann Feedback. Erster Eindruck: „Sieht gut aus." Bis dahin nichts Neues bauen.
 **Freischaltung bestätigt (Ronny, 28.12.2026):** Nach den Änderungen vom 13.12. kommen wieder neue Begriffe dazu, es fühlt sich
 nicht mehr monoton an, „als ob man auf der Stelle treten würde". Schwellen so lassen. Die Kanji-Gruppen hängen hinter den Wortgruppen an der Kette
-(erste Kanji-Gruppe 数 öffnet nach みちあんない). Danach **Paket 6 iBj-Eigenwerbung** (klein, passt zum Ziel,
+(erste Kanji-Gruppe 数 öffnet nach みちあんない). Paket 6 (Eigenwerbung) ist seit 29.12.2026 als Startbildschirm umgesetzt (passt zum Ziel,
 Verkäufe anzustoßen), dann Play Store (TWA, derzeit zurückgestellt), zuletzt Gott-Level.
 Kanji-Ausbau in Tranchen (Richtung 500) ist vorbereitet: neue Einträge einfach an den Datenblock
 anhängen, ggf. neue Gruppe in `KANJI_GROUPS`/`GROUP_ORDER`/`masterySets`/`badges_bauen.py` (Tabelle `KG`).
@@ -66,7 +66,7 @@ Reihenfolge:
 1. ~~Paket F – Puzzle-Bild~~ ✅ umgesetzt 15.09.2026
 2. ~~Paket G – Kana-Wörter mit Bedeutung~~ ✅ umgesetzt 15.09.2026 (Bericht im Abschnitt „✅ Paket G")
 3. ~~Paket H – Schilder-Kanji~~ ✅ umgesetzt 15.09.2026 (Bericht im Abschnitt „✅ Paket H")
-4. **Paket 6 – iBj-Eigenwerbung**
+4. ~~Paket 6 – iBj-Eigenwerbung~~ ✅ als Startbildschirm umgesetzt 29.12.2026
 5. **Play Store als TWA** (bewusst NACH Kanji – Ronnys Entscheidung 15.09.)
 6. **Gott-Level** (mit Kanji in der Bedingung)
 Gestrichen: ~~Paket 7 Tastatur-Eingabe~~ (15.09.), ~~Effekt-Sprites~~ (15.09.).
@@ -213,6 +213,20 @@ Kette (10 Antworten, 80 %). Meisterschafts-Abzeichen je neuer Gruppe (`MASTERY_S
 **Tests:** Wortfrage zeigt 4 verschiedene Bedeutungen, genau eine richtig · Leitner-Box der alten
 Wörter unverändert nach Migration · Vorstellungs-Karte + Übungsfrage bei Wörtern · Buttons mit
 langen Bedeutungen brechen sauber um (375 px) · Profimodus 10 s bleibt.
+
+### ✅ Startbildschirm mit Marke (umgesetzt 29.12.2026, ersetzt Paket 6)
+Cache `kana-dojo-v35`. Backup = Git-Historie (Vorstand `4efb21a`).
+**Idee (Ronny):** Marke bei jedem Öffnen zeigen, ohne den Lernfluss zu stören. **Entscheidungen (29.12.2026):** kein vorgetäuschter
+Ladebalken, sondern Pinsel-Animation 道; 3 s nur beim ersten Start am Tag, danach 1,2 s; Tippen überspringt; **kein** Hinweis mehr alle
+50 Fragen (Paket 6 damit erledigt); Rabattcodes nicht hier, sondern später als Belohnung (z. B. Puzzle-Bild komplett).
+**Code:** `#start` steht ganz oben im `<body>` mit eigenem kleinen Skript, damit er vor der App sichtbar ist. Zeiten: `LANG_MS`, `KURZ_MS`,
+`FADE_MS`. Merker „heute schon gestartet" in eigenem localStorage-Key `kana_dojo_start` (nicht im Spielstand). Bild wechselt täglich (`BILDER`).
+Google-Fonts-Link lädt jetzt nicht blockierend (`media=print`/`onload`), sonst käme der Startbildschirm verspätet.
+**Bilder:** Ordner `start/` (720×1152, WebP, zusammen ca. 730 KB, in `sw.js` zu `CORE`), Ausschnitte aus Ronnys Shinkai-Bibliothek:
+pagode = 0027 BILD34_C, torii = 0027 BILD35_B, schrein = 0027 BILD47_B, burg = 0026 BILD59_C, garten = 0026 BILD69_A. Logo aus „Logos".
+道 = Umriss aus der Schrift Yuji Syuku (SIL Open Font License), Strichfolge über 12 Masken-Pfade.
+**Getestet (375×812, 360×800, 320×568, 1280×800):** 3,0 s / 1,2 s gemessen · Tippen überspringt und löst dahinter nichts aus ·
+Spielstand unberührt · kein Querscrollen · keine JS-Fehler · 31 bestehende Prüfungen weiter grün.
 
 ### ✅ Fehlerliste und Missions-Kreise (umgesetzt 28.12.2026)
 Cache `kana-dojo-v34`, Commit `dd26951`. Backup = Git-Historie (Vorstand `efc680e`).

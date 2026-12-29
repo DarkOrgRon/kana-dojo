@@ -1,8 +1,9 @@
 // Service Worker: macht die App offline nutzbar.
 // Strategie: HTML immer zuerst frisch aus dem Netz laden (Updates sofort sichtbar),
 // nur bei fehlender Verbindung aus dem Cache. Übrige Dateien Cache-First.
-const CACHE = 'kana-dojo-v34';
-const CORE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './puzzle.jpg'];
+const CACHE = 'kana-dojo-v35';
+const CORE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './puzzle.jpg',
+  './start/ibj-logo.webp', './start/pagode.webp', './start/torii.webp', './start/schrein.webp', './start/burg.webp', './start/garten.webp'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)));
