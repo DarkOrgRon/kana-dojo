@@ -85,6 +85,34 @@ aktiviert. ⚠️ Der Spielstand hängt an der Domain: **zuerst Export/Import ba
 widerspricht dem und ist nach dem Launch neu zu entscheiden (Vorschlag Claude: Rabattcode ohne Anmeldung als Belohnung).
 **App-Vorbereitung (noch nicht begonnen):** Spielstand-Export/Import · Schriften lokal statt Google Fonts · Netzwerk-Timeout im Service Worker
 (Ladehänger beim Start) · eigenes Maskable-Icon · Datenschutzseite · `assetlinks.json`, Bubblewrap/TWA · Store-Texte und Screenshots.
+
+### Fahrplan bis zur Veröffentlichung (Stand 30.12.2026, für den nächsten Chat)
+Ronny veröffentlicht zum ersten Mal eine App: jeden Schritt in einfachen Worten erklären, einzeln durchgehen, nichts voraussetzen.
+Anforderungen am 30.12.2026 in der Play-Console-Hilfe nachgeschlagen; Einordnungen von Claude sind markiert.
+| # | Schritt | Wer | Fertig, wenn |
+|---|---|---|---|
+| 1 | Spielstand-Export/Import | Claude baut, Ronny sichert seinen Stand | Sicherung liegt vor und lässt sich einlesen |
+| 2 | Schriften lokal, Netzwerk-Timeout im Service Worker | Claude | kein Aufruf an Google Fonts mehr, Start ohne Netz unter 3 s |
+| 3 | Datenschutzseite + Impressum, in der App verlinkt | Claude entwirft, Ronny gibt frei (ggf. rechtlich prüfen lassen) | öffentliche Adresse erreichbar |
+| 4 | Maskable-Icon | Claude | Icon wird auf Android nicht beschnitten |
+| 5 | Umzug auf `kana.inspired-by-japan.com` (CNAME-Datei, HTTPS) – **erst nach 1** | Claude, Ronnys Okay | App läuft dort, Ronnys Stand eingelesen |
+| 6 | Paketname festlegen (endgültig) | Ronny | Okay im Chat |
+| 7 | Android-App bauen: TWA per Bubblewrap, Ziel Android 16 / API 36, Format AAB | Claude | Datei gebaut |
+| 8 | App in der Play Console anlegen, Play App Signing akzeptieren | gemeinsam, Bedingungen akzeptiert Ronny | App-Eintrag vorhanden |
+| 9 | `assetlinks.json` mit den Fingerabdrücken aus der Play Console (App- und Upload-Schlüssel) | Claude | App startet ohne Browserleiste |
+| 10 | Interner Test auf Ronnys Handy | Ronny | Installation über den Play Store klappt |
+| 11 | App-Inhalte ausfüllen: Datenschutz-Adresse, Werbung ja/nein, App-Zugriff, Altersfreigabe, Zielgruppe, Datensicherheit | gemeinsam | keine offenen Aufgaben im Dashboard |
+| 12 | Store-Eintrag: Name, Kurzbeschreibung (max. 80 Zeichen), Beschreibung, Icon 512×512, Vorstellungsgrafik 1024×500, Screenshots (min. 2, besser 4+ mit 1080×1920) | Claude entwirft, Ronny gibt frei | vollständig |
+| 13 | Länder wählen (Vorschlag: DE, AT, CH), zur Prüfung einreichen | Ronny | Google gibt frei |
+Hinweise:
+- **Kein 12-Tester-Test nötig:** Die Pflicht (12 Tester, 14 Tage) nennt Google nur für neue persönliche Konten, unseres ist ein Organisationskonto.
+- **Datenschutz-Adresse ist Pflicht**, auch wenn die App keine Daten erhebt, und muss zusätzlich in der App verlinkt sein.
+- **Zielgruppe (Einordnung Claude):** nicht Kinder angeben, sonst greifen die strengeren Regeln für Familien-Apps. Die Pixel-Figuren können Google
+  trotzdem nachfragen lassen.
+- **Werbung ja/nein (Einordnung Claude):** Startbildschirm mit eigener Marke ist eher keine Anzeige; beim Ausfüllen den Wortlaut prüfen.
+- ⚠️ **Signaturschlüssel und Passwort nie ins Repo** (öffentlich!). Ronny legt sie sicher ab, ohne den Upload-Schlüssel sind Updates umständlich.
+- Kostenlose Apps lassen sich später nicht auf kostenpflichtig umstellen (passt zur Leitlinie).
+
 **Offene Entscheidung:** Paketname, Vorschlag `com.inspiredbyjapan.kanadojo` (später nicht mehr änderbar, Ronnys Okay fehlt).
 
 ## 📋 Ausbauplan Herbst 2026: Puzzle, Wortschatz, Kanji (Stand 15.09.2026 – NICHT umgesetzt)
