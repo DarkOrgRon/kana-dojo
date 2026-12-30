@@ -56,8 +56,8 @@ Am 29.12.2026 (Ronnys Idee): **Startbildschirm mit Marke** (Cache `kana-dojo-v35
 
 **Nächster Schritt:** Auf Ronnys Feedback warten, bis dahin nichts Neues bauen. Er testet auf dem Handy
 (1) den Startbildschirm: Sind 3 s zu lang, reicht die kurze Fassung, stört ein zusätzlicher Android-Startbildschirm davor?
-(2) weiterhin Fehlerliste (📖, letzte 5 Tage) und Missions-Kreise. Parallel läuft die Kontoprüfung bei Google.
-Die App-Vorbereitung für den Store beginnt erst, wenn das Konto fertig ist und Ronny Bescheid gibt (seine Vorgabe vom 29.12.2026).
+(2) weiterhin Fehlerliste (📖, letzte 5 Tage) und Missions-Kreise. Das Play-Konto ist seit 30.12.2026 fertig;
+die App-Vorbereitung für den Store beginnt, sobald Ronny das Startsignal gibt.
 **Freischaltung bestätigt (Ronny, 28.12.2026):** Nach den Änderungen vom 13.12. kommen wieder neue Begriffe dazu, es fühlt sich
 nicht mehr monoton an, „als ob man auf der Stelle treten würde". Schwellen so lassen. Die Kanji-Gruppen hängen hinter den Wortgruppen an der Kette
 (erste Kanji-Gruppe 数 öffnet nach みちあんない). Paket 6 (Eigenwerbung) ist seit 29.12.2026 als Startbildschirm umgesetzt (passt zum Ziel,
@@ -75,11 +75,10 @@ Reihenfolge:
 Gestrichen: ~~Paket 7 Tastatur-Eingabe~~ (15.09.), ~~Effekt-Sprites~~ (15.09.).
 Fernziel unverändert: Registrierung/Accounts über Shopify mit Bonuspunkten als Shop-Rabattcodes.
 
-## 🏪 Play Store (Stand 29.12.2026)
+## 🏪 Play Store (Stand 30.12.2026)
 Ausführliche Anleitung zur Kontoanmeldung (auch als Vorlage für Conversion Junkies): Odoo-Karte 817 „Kana App", Notizen vom 29.12.2026.
-**Konto:** Organisationskonto der iBj - inspired by Japan GmbH ist angelegt und bezahlt. Erledigt: Händlerstatus, Website-Bestätigung,
-Handelsregisterauszug und Identitätsnachweis hochgeladen. **Offen:** Google prüft Organisation und Identität (einige Tage, Ergebnis per
-E-Mail), danach Telefonnummern bestätigen (Ronny), erst dann lässt sich eine App anlegen.
+**Konto: ✅ fertig eingerichtet (30.12.2026).** Organisationskonto der iBj - inspired by Japan GmbH; Identität und Organisation von Google nach
+einem Tag bestätigt, Telefonnummer, Händlerstatus und Website bestätigt. „App erstellen" ist freigeschaltet, noch keine App angelegt.
 **Domain:** `kana.inspired-by-japan.com` zeigt per CNAME auf GitHub Pages, bei GitHub und in der Search Console bestätigt. Im Repo noch **nicht**
 aktiviert. ⚠️ Der Spielstand hängt an der Domain: **zuerst Export/Import bauen**, dann umziehen.
 **Leitlinien (Ronny, 29.12.2026):** kostenlos, keine Einnahmen, möglichst keine Datenerhebung. Das Fernziel „Registrierung über Shopify"
