@@ -149,13 +149,15 @@ button{cursor:pointer;font-family:inherit;border:none;background:none;}
 .ringe{display:flex;justify-content:space-around;gap:8px;}
 .ring{flex:1;text-align:center;min-width:0;}
 .ring svg{display:block;width:72px;height:72px;margin:0 auto 5px;overflow:visible;}
-.ring-spur{fill:none;stroke:rgba(255,255,255,0.1);stroke-width:6;}
-.ring-stand{fill:none;stroke:var(--gold);stroke-width:6;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dashoffset 0.6s ease,stroke 0.3s;}
+.ring-rahmen{fill:rgba(255,255,255,0.03);stroke:rgba(232,200,122,0.45);stroke-width:1.2;}
+.ring.fertig .ring-rahmen{stroke:rgba(232,200,122,0.7);}
+.ring-spur{fill:none;stroke:rgba(255,255,255,0.1);stroke-width:5;}
+.ring-stand{fill:none;stroke:var(--gold);stroke-width:5;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dashoffset 0.6s ease,stroke 0.3s;}
 .ring.leer .ring-stand{stroke-linecap:butt;}
-.ring-voll{fill:#1f9d4d;opacity:0;transform:scale(0.3);transform-origin:50% 50%;transition:opacity 0.3s 0.35s,transform 0.45s cubic-bezier(.3,1.6,.6,1) 0.35s;}
-.ring-haken{fill:none;stroke:#fff;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:100;stroke-dashoffset:100;opacity:0;transition:stroke-dashoffset 0.35s ease 0.6s,opacity 0.01s 0.6s;}
-.ring-zahl{fill:var(--gold);font-size:22px;font-weight:700;text-anchor:middle;transition:opacity 0.2s;}
-.ring.fertig .ring-stand{stroke:#1f9d4d;}
+.ring-voll{fill:#24523a;opacity:0;transform:scale(0.3);transform-origin:50% 50%;transition:opacity 0.3s 0.35s,transform 0.45s cubic-bezier(.3,1.6,.6,1) 0.35s;}
+.ring-haken{fill:none;stroke:#f2f5f0;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:100;stroke-dashoffset:100;opacity:0;transition:stroke-dashoffset 0.35s ease 0.6s,opacity 0.01s 0.6s;}
+.ring-zahl{fill:var(--gold);font-size:20px;font-weight:700;text-anchor:middle;transition:opacity 0.2s;}
+.ring.fertig .ring-stand{stroke:#3f7d5b;}
 .ring.fertig .ring-voll{opacity:1;transform:scale(1);}
 .ring.fertig .ring-haken{stroke-dashoffset:0;opacity:1;}
 .ring.fertig .ring-zahl{opacity:0;}
@@ -290,7 +292,7 @@ button{cursor:pointer;font-family:inherit;border:none;background:none;}
 /* Startbildschirm (29.12.2026): Marke bei jedem Start, siehe CLAUDE.md */
 #start{position:fixed;inset:0;z-index:30000;background:#0a0a14;overflow:hidden;opacity:1;transition:opacity .35s ease;cursor:pointer;}
 #start.weg{opacity:0;}
-#start-bild{position:absolute;top:0;left:50%;height:100%;width:min(100%,75vh);object-fit:cover;opacity:0;transform:translateX(-50%) scale(1.07);transition:opacity .35s ease,transform 3.4s ease-out;}
+#start-bild{position:absolute;top:0;left:50%;height:100%;width:min(100%,75vh);object-fit:cover;opacity:0;transform:translateX(-50%) scale(1.07);transition:opacity .35s ease,transform 4.4s ease-out;}
 #start-bild.da{opacity:1;transform:translateX(-50%) scale(1);}
 #start-dunkel{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,6,16,.55) 0%,rgba(6,6,16,.34) 34%,rgba(6,6,16,0) 54%,rgba(6,6,16,.4) 70%,rgba(6,6,16,.9) 100%);}
 #start-oben{position:absolute;top:9%;left:0;right:0;text-align:center;}
@@ -301,16 +303,18 @@ button{cursor:pointer;font-family:inherit;border:none;background:none;}
 .start-von{font-size:13px;opacity:.9;}
 .start-marke{font-size:21px;font-weight:700;margin-top:3px;}
 #start-maske path{fill:none;stroke:#fff;stroke-dasharray:1 2;stroke-dashoffset:0;}
-#start.lang #start-maske path{stroke-dashoffset:1;animation:startStrich var(--d) ease-in-out var(--v) forwards;}
-#start.lang .start-titel{opacity:0;animation:startAuf .5s ease 1.55s forwards;}
-#start.lang #start-unten{opacity:0;animation:startAuf .6s ease .25s forwards;}
+#start #start-maske path{stroke-dashoffset:1;}
+#start.los #start-maske path{animation:startStrich var(--d) ease-in-out var(--v) forwards;}
+#start .start-titel,#start-unten{opacity:0;}
+#start.los .start-titel{animation:startAuf .5s ease 1.55s forwards;}
+#start.los #start-unten{animation:startAuf .6s ease .25s forwards;}
 @keyframes startStrich{to{stroke-dashoffset:0;}}
 @keyframes startAuf{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
 @media (prefers-reduced-motion:reduce){#start *{animation:none!important;transition:none!important;opacity:1!important;stroke-dashoffset:0!important;}}
 </style>
 </head>
 <body>
-<!-- Startbildschirm: 3 s beim ersten Start am Tag, danach 1,2 s; Tippen ueberspringt. Steht ganz oben, damit er vor der App sichtbar ist. -->
+<!-- Startbildschirm: 4 s bei jedem Start (Ronny, 30.12.2026), gezaehlt ab sichtbarem Bild; Tippen ueberspringt. Steht ganz oben, damit er vor der App sichtbar ist. -->
 <div id="start" role="img" aria-label="Kana Dojo, eine App von inspired by Japan">
   <img id="start-bild" alt=""/>
   <div id="start-dunkel"></div>
@@ -326,20 +330,25 @@ button{cursor:pointer;font-family:inherit;border:none;background:none;}
 </div>
 <script>
 (function(){
-  const LANG_MS=3000, KURZ_MS=1200, FADE_MS=350, KEY='kana_dojo_start';   // Zeiten inklusive Ausblenden
-  const BILDER=['pagode','torii','schrein','burg','garten'];              // jeden Tag ein anderes Bild
+  const DAUER_MS=4000, FADE_MS=350, WARTEN_MS=1500;              // Dauer inklusive Ausblenden
+  const BILDER=['pagode','torii','schrein','burg','garten'];     // jeden Tag ein anderes Bild
   const el=document.getElementById('start'), bild=document.getElementById('start-bild');
-  const d=new Date(), tag=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
-  let erster=true;
-  try{erster=localStorage.getItem(KEY)!==tag;localStorage.setItem(KEY,tag);}catch(e){}
-  const nr=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)%BILDER.length;
-  if(erster)el.classList.add('lang');
-  bild.onload=()=>bild.classList.add('da');
-  bild.src='start/'+BILDER[nr]+'.webp';
-  let zu=false;
+  const d=new Date(), nr=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)%BILDER.length;
+  let laeuft=false, zu=false;
   function ende(){if(zu)return;zu=true;el.classList.add('weg');setTimeout(()=>el.remove(),FADE_MS);}
+  // Zeit und Pinsel starten erst, wenn das Bild da und die Seite sichtbar ist – sonst
+  // verschluckt der App-Start (Android-Startbild, Laden) einen Teil der Anzeigedauer.
+  function los(){
+    if(laeuft||zu)return;
+    if(document.hidden){document.addEventListener('visibilitychange',los,{once:true});return;}
+    laeuft=true;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{el.classList.add('los');setTimeout(ende,DAUER_MS-FADE_MS);}));
+  }
+  bild.onload=()=>{bild.classList.add('da');los();};
+  bild.onerror=los;
+  bild.src='start/'+BILDER[nr]+'.webp';
+  setTimeout(los,WARTEN_MS);                                     // Bild laedt zu langsam: trotzdem starten
   el.addEventListener('click',ende);
-  setTimeout(ende,(erster?LANG_MS:KURZ_MS)-FADE_MS);
 })();
 </script>
 
@@ -2318,7 +2327,7 @@ function renderProgress(){
 function renderRinge(el){
   if(!el.querySelector('.ringe')){
     el.innerHTML='<div class="ringe">'+DAILY_QUESTS.map(dq=>`<div class="ring" data-id="${dq.id}" role="img">
-      <svg viewBox="0 0 72 72" aria-hidden="true"><circle class="ring-spur" cx="36" cy="36" r="32"/><circle class="ring-voll" cx="36" cy="36" r="32"/><circle class="ring-stand" cx="36" cy="36" r="32" pathLength="100"/><text class="ring-zahl" x="36" y="44"></text><path class="ring-haken" pathLength="100" d="M22 37 L32 47 L51 27"/></svg>
+      <svg viewBox="0 0 72 72" aria-hidden="true"><circle class="ring-rahmen" cx="36" cy="36" r="35"/><circle class="ring-spur" cx="36" cy="36" r="28.5"/><circle class="ring-voll" cx="36" cy="36" r="28.5"/><circle class="ring-stand" cx="36" cy="36" r="28.5" pathLength="100"/><text class="ring-zahl" x="36" y="43"></text><path class="ring-haken" pathLength="100" d="M24 37 L32.5 45.5 L48 28.5"/></svg>
       <div class="ring-label">${dq.kurz}</div></div>`).join('')+'</div>';
     void el.offsetWidth;
   }

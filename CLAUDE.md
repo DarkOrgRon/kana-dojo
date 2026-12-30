@@ -8,9 +8,9 @@ einzigen Datei `index.html`, kein Build und kein Server nötig.
 Das alte Projekt im übergeordneten Ordner bleibt unberührt; diese App nutzt einen
 eigenen Spielstand-Speicher (localStorage-Key `kana_dojo_v4`).
 
-## IST-Stand (29.12.2026, aktuellste Version live)
+## IST-Stand (30.12.2026, aktuellste Version live)
 Alle Änderungen sind auf GitHub gepusht und live unter https://darkorgron.github.io/kana-dojo/.
-Aktueller Service-Worker-Cache: `kana-dojo-v35`. Letzte Funktionsänderung: „Startbildschirm mit Marke" (29.12.2026).
+Aktueller Service-Worker-Cache: `kana-dojo-v36`. Letzte Funktionsänderung: Startbildschirm 4 s, Missions-Kreise mit Rahmen (30.12.2026).
 Seit 05.12.2026 öffnet die nächste Gruppe auch dann, wenn **weniger als 10 freigeschaltete Einträge noch nicht in Box 5** sind
 (Abschnitt „✅ Zweite Freischalt-Grenze").
 Seit 20.09.2026 zeigt die Zeile über dem Quiz eine **Fortschritts-Pille** (Balken über alle 617 Einträge,
@@ -22,7 +22,7 @@ und **153 Schilder-Kanji-Wörter in 7 Gruppen mit zwei Fragetypen** (H). Deploye
 (08.08.2026), die Pakete A–E (21.08.2026) sowie F, G und H (15.09.2026). Badge-Gesamtzahl: **141**.
 Dateigröße `index.html`: ca. 345 KB (Stand 29.12.2026) (davon ~155 KB Sprite-Raster, ~40 KB Wort-/Kanji-Daten).
 
-## ⏭️ WO WEITERMACHEN (Stand 29.12.2026)
+## ⏭️ WO WEITERMACHEN (Stand 30.12.2026)
 Ronny hat die App drei Wochen getestet: **„für das Erlernen der Kana sehr gut"**. Am 15.09.2026
 wurden die nächsten Schritte entschieden (Abschnitt „📋 Ausbauplan Herbst 2026" unten) und
 **Pakete F, G und H am 15.09. umgesetzt**, am 18.09.2026 nach Ronnys Test („macht wirklich viel Spaß,
@@ -54,10 +54,11 @@ Am 29.12.2026 (Ronnys Idee): **Startbildschirm mit Marke** (Cache `kana-dojo-v35
 
 **Play Store wieder aufgenommen (Ronny, 29.12.2026;** war seit 05.12.2026 zurückgestellt**):** Stand im Abschnitt „🏪 Play Store" unten.
 
-**Nächster Schritt:** Auf Ronnys Feedback warten, bis dahin nichts Neues bauen. Er testet auf dem Handy
-(1) den Startbildschirm: Sind 3 s zu lang, reicht die kurze Fassung, stört ein zusätzlicher Android-Startbildschirm davor?
-(2) weiterhin Fehlerliste (📖, letzte 5 Tage) und Missions-Kreise. Das Play-Konto ist seit 30.12.2026 fertig;
-die App-Vorbereitung für den Store beginnt, sobald Ronny das Startsignal gibt.
+Am 30.12.2026 (Ronnys Feedback): Startbildschirm **bei jedem Start 4 s**, Missions-Kreise mit feinem Rahmen und gedämpftem Grün
+(Cache `kana-dojo-v36`).
+
+**Nächster Schritt:** In einem neuen Chat mit **Schritt 1 des Fahrplans** im Abschnitt „🏪 Play Store" beginnen (Spielstand-Export/Import).
+Ronny startet damit in den nächsten Tagen. Feedback zur neuen Startbildschirm-Dauer und zu den Kreisen kann noch kommen.
 **Freischaltung bestätigt (Ronny, 28.12.2026):** Nach den Änderungen vom 13.12. kommen wieder neue Begriffe dazu, es fühlt sich
 nicht mehr monoton an, „als ob man auf der Stelle treten würde". Schwellen so lassen. Die Kanji-Gruppen hängen hinter den Wortgruppen an der Kette
 (erste Kanji-Gruppe 数 öffnet nach みちあんない). Paket 6 (Eigenwerbung) ist seit 29.12.2026 als Startbildschirm umgesetzt (passt zum Ziel,
@@ -260,7 +261,7 @@ langen Bedeutungen brechen sauber um (375 px) · Profimodus 10 s bleibt.
 ### ✅ Startbildschirm mit Marke (umgesetzt 29.12.2026, ersetzt Paket 6)
 Cache `kana-dojo-v35`, Commit `58463f6`. Backup = Git-Historie (Vorstand `4efb21a`).
 **Idee (Ronny):** Marke bei jedem Öffnen zeigen, ohne den Lernfluss zu stören. **Entscheidungen (29.12.2026):** kein vorgetäuschter
-Ladebalken, sondern Pinsel-Animation 道; 3 s nur beim ersten Start am Tag, danach 1,2 s; Tippen überspringt; **kein** Hinweis mehr alle
+Ladebalken, sondern Pinsel-Animation 道; ~~3 s nur beim ersten Start am Tag, danach 1,2 s~~ (überholt, siehe Nachtrag); Tippen überspringt; **kein** Hinweis mehr alle
 50 Fragen (Paket 6 damit erledigt); Rabattcodes nicht hier, sondern später als Belohnung (z. B. Puzzle-Bild komplett).
 **Code:** `#start` steht ganz oben im `<body>` mit eigenem kleinen Skript, damit er vor der App sichtbar ist. Zeiten: `LANG_MS`, `KURZ_MS`,
 `FADE_MS`. Merker „heute schon gestartet" in eigenem localStorage-Key `kana_dojo_start` (nicht im Spielstand). Bild wechselt täglich (`BILDER`).
@@ -272,6 +273,10 @@ pagode = 0027 BILD34_C, torii = 0027 BILD35_B, schrein = 0027 BILD47_B, burg = 0
 Spielstand unberührt · kein Querscrollen · keine JS-Fehler · 31 bestehende Prüfungen weiter grün.
 **Live-Prüfung:** Deployment `success`, `sw.js` live mit v35. ⚠️ WebFetch liefert für bekannte Adressen eine alte gespeicherte Kopie, deshalb mit
 `?v=35` abfragen. Der Startbildschirm erscheint nur beim Neustart der App, nicht beim Zurückholen aus dem Hintergrund.
+**Nachtrag 30.12.2026 (Cache `kana-dojo-v36`, Vorstand `940c719`):** Ronny fand beide Fassungen zu kurz. Jetzt **jeder Start 4 s** mit
+Pinsel-Animation (`DAUER_MS`, ersetzt `LANG_MS`/`KURZ_MS`; Klasse `los` statt `lang`; der Key `kana_dojo_start` wird nicht mehr benutzt).
+Die Zeit läuft erst, wenn das Bild geladen und die Seite sichtbar ist (`los()`, spätestens nach `WARTEN_MS` = 1,5 s), vorher ging ein Teil
+beim Laden verloren. Getestet: 1. und 2. Start 4,0 s, verspätetes und fehlendes Bild 4,0 s, Tippen überspringt.
 
 ### ✅ Fehlerliste und Missions-Kreise (umgesetzt 28.12.2026)
 Cache `kana-dojo-v34`, Commit `dd26951`. Backup = Git-Historie (Vorstand `efc680e`).
@@ -285,6 +290,8 @@ Liste startet also leer. Übungsfragen zählen nicht. Die gerade offene Frage bl
 **Missions-Kreise:** `renderRinge(el)` für Quiz und Fortschritt-Tab, Reihenfolge 10 in Folge · 20 richtige · 30 Fragen (Feld `kurz` in
 `DAILY_QUESTS`, IDs und Ziele unverändert). Ring lädt sich auf, erfüllt = grün gefüllt mit weißem Haken. Der Kombo-Kreis zeigt die
 **beste Kombo des Tages** und fällt bei einem Fehler nicht zurück. ⚠️ Das Gerüst nicht bei jedem Aufruf neu bauen, sonst keine Animation.
+**Nachtrag 30.12.2026 (Ronny: Kreise wirkten deplatziert, Grün zu grell):** feiner goldener Rahmen (`.ring-rahmen`, r 35) um jeden Kreis,
+Ring etwas schmaler (r 28,5), erfüllt = dunkles Grün `#24523a` mit Rand `#3f7d5b` statt `#1f9d4d`.
 **Mitbehoben:** „Weiter →" war auch bei offener Frage sichtbar (`display:block` hob das `hidden`-Attribut auf) und übersprang sie
 beim Antippen; jetzt `#weiter-btn[hidden]{display:none;}`.
 **Getestet (Browser, 375×812):** Altspielstand ohne `fehlerZeit` · Kreise über echte Klick-Antworten · Tageswechsel leert die Kreise ·
