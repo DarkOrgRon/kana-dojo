@@ -10,7 +10,7 @@ eigenen Spielstand-Speicher (localStorage-Key `kana_dojo_v4`).
 
 ## IST-Stand (31.12.2026, aktuellste Version live)
 Alle Änderungen sind auf GitHub gepusht und live unter https://darkorgron.github.io/kana-dojo/.
-Aktueller Service-Worker-Cache: `kana-dojo-v37`. Letzte Funktionsänderung: eigene Tagesziele, Box zerstören mit drei Versuchen (31.12.2026).
+Aktueller Service-Worker-Cache: `kana-dojo-v38`. Letzte Funktionsänderung: Fuji-Aufstieg, Reset-Knopf im Fortschritt-Tab (31.12.2026).
 Seit 05.12.2026 öffnet die nächste Gruppe auch dann, wenn **weniger als 10 freigeschaltete Einträge noch nicht in Box 5** sind
 (Abschnitt „✅ Zweite Freischalt-Grenze").
 Seit 20.09.2026 zeigt die Zeile über dem Quiz eine **Fortschritts-Pille** (Balken über alle 617 Einträge,
@@ -60,8 +60,11 @@ Am 30.12.2026 (Ronnys Feedback): Startbildschirm **bei jedem Start 4 s**, Missio
 Am 31.12.2026 (Ronnys Ideen vor dem Store): **Tagesziel-Fehler behoben, eigene Tagesziele, Box zerstören** (Cache `kana-dojo-v37`,
 Abschnitt „✅ Eigene Tagesziele und Box zerstören").
 
-**Nächster Schritt:** Ronnys Test-Feedback zu v37, dann **Spielstand-Export/Import** (Schritt 1 des Fahrplans im Abschnitt „🏪 Play Store"),
-dann **Fuji-Aufstieg** (Abschnitt „📋 Fuji-Aufstieg"), dann die übrigen Schritte des Fahrplans.
+Ronnys Test zu v37 (31.12.): „fühlt sich wirklich sehr gut an", besonders das mehrfache Raten.
+Ebenfalls am 31.12.2026: **Fuji-Aufstieg** (Cache `kana-dojo-v38`, Abschnitt „✅ Fuji-Aufstieg"), auf Ronnys Wunsch vor Export/Import gezogen.
+
+**Nächster Schritt:** Ronnys Test-Feedback zu v38, dann **Spielstand-Export/Import** (Schritt 1 des Fahrplans im Abschnitt „🏪 Play Store"; jetzt
+wichtiger, weil der Aufstieg über Jahre nur auf dem Handy gespeichert ist), dann die übrigen Schritte des Fahrplans.
 **Freischaltung bestätigt (Ronny, 28.12.2026):** Nach den Änderungen vom 13.12. kommen wieder neue Begriffe dazu, es fühlt sich
 nicht mehr monoton an, „als ob man auf der Stelle treten würde". Schwellen so lassen. Die Kanji-Gruppen hängen hinter den Wortgruppen an der Kette
 (erste Kanji-Gruppe 数 öffnet nach みちあんない). Paket 6 (Eigenwerbung) ist seit 29.12.2026 als Startbildschirm umgesetzt (passt zum Ziel,
@@ -279,16 +282,32 @@ Kopfzeile „Heute", Verlauf und „Perfekter Tag" zählen weiter nur gewertete 
 Altspielstand · Grenzen 1 (normal) und 10/20/30 (Profi), Umschalten hin und zurück · Wertung nach Versuch 2 und 3 unverändert · Profimodus inkl. Zeitablauf und letztem Herz ·
 60 gemischte Fragen · Übungsfrage · Reset · kein Querscrollen · keine JS-Fehler (45 Prüfungen).
 
-### 📋 Fuji-Aufstieg (entschieden 31.12.2026, NICHT umgesetzt, erst nach Export/Import)
+### ✅ Fuji-Aufstieg (umgesetzt 31.12.2026)
+Cache `kana-dojo-v38`. Backup = Git-Historie (Vorstand `3a10ab5`).
+**Ansicht:** Tab 🗻 neben „Badges" (`#view-fuji`, `renderFuji`, SVG in `fujiSvg`, Mönch als Pixel-Raster `MOENCH`). Der Reset-Knopf ist dafür aus der Leiste
+in den Fortschritt-Tab gewandert (ganz unten, `#reset-btn`, Ronnys Wunsch).
+**Zustand:** `S.fuji {schritte, station, luecke, verlust, bis, geuebt, max}`. `bis` = letzter ausgewerteter Tag, `geuebt` = letzter Tag mit Schritt, `luecke` =
+ausgelassene Tage in Folge. `fujiPruefen()` (in `checkMissions`) gibt den Schritt, `fujiNachholen()` zieht verpasste Tage ab (Start und Tageswechsel).
+Ein gesenktes Ziel wirkt erst beim Schließen des Dialogs. ⚠️ Der Rückfall steht nur in der Ansicht, bewusst ohne Meldung.
+**Zeichnung (Ronny, 31.12.: erste Fassung „erinnert noch nicht wirklich an den Mount Fuji"):** Erkennungsmerkmale sind flacher Kraterrand, breite,
+nach außen flacher werdende Flanken (`FUJI_BREITE`), Schneerinnen und Lavagrate vom Gipfel aus, Baumgrenze etwa bei Station 5, Sonnenaufgang,
+Pagode und Kirschzweig (Blick von Fujiyoshida). Alles SVG in `fujiLandschaft()`, einmal gebaut, Zufall fest (`fjZufall`), keine Bilddatei.
+**Hochrechnung beim ersten Start (`fujiStart`):** Der Verlauf (höchstens 60 Übungstage) läuft samt Lücken durch die echten Regeln, jeder Tag mit einer
+gewerteten Antwort gilt als geübt. Lerntage davor zählen je 1 Schritt, ihre Lücken sind nicht bekannt.
+**Getestet (375×812, 360×640):** 1.500 Zufallstage gegen eine Gegenrechnung · Rückfall 1/3/6/10 · Stationen halten · Gipfel nach 2.557 und dauerhaft ·
+Hochrechnung mit und ohne Lücken · Schritt im Profimodus mit eigenem Ziel · höchstens ein Schritt je Tag · 0 Uhr bei offener App · Pause über die
+Zeitumstellung · Regler gestreift · Reset und Abbruch · keine JS-Fehler (27 Prüfungen, dazu die 45 von v37).
+
+### Regeln und Höhen Fuji-Aufstieg (Referenz, entschieden 31.12.2026)
 **Idee (Ronny):** Als Mönch auf dem Weg zum Meister den Mount Fuji besteigen, Gipfel frühestens nach sieben Jahren (2.557 Schritte).
 **Regeln:** Tag geübt = Ziel „Fragen" erreicht, egal ob richtig oder falsch → 1 Schritt hoch. **Unabhängig vom Modus (Ronny, 31.12.):**
 maßgeblich ist immer das eigene Ziel `S.ziele.fragen`, nicht die Profi-Untergrenze. Ausgelassen → der Rückfall wächst: 1. Tag 1 Schritt,
 2. Tag in Folge 2, 3. Tag 3 … (zusammen 1, 3, 6 …); nach einem Übungstag beginnt er wieder bei 1. **Jede erreichte Station ist gesichert**, tiefer fällt
-man nicht (Ronny, 31.12.). Start-Schritte = aktueller Streak (Vorschlag Claude, kein Widerspruch).
+man nicht (Ronny, 31.12.). Start-Schritte = hochgerechneter Ist-Stand (Ronny, 31.12.).
 **Stationen (Yoshida-Route, recherchiert 31.12.2026):** Start Umagaeshi 1.450 m (Vorschlag Claude) · 1: 1.520 · 2: 1.700 · 3: 1.840 · 4: 2.010 ·
 5: 2.305 · 6: 2.390 · 7: 2.700 · 8: 3.100 · 9: 3.580 · 10 = Gipfel 3.776 m. Umrechnung linear über die Höhe → erreicht nach 77, 275, 429, 616, 940,
 1.033, 1.374, 1.814, 2.342, 2.557 Schritten (ca. 0,9 m je Schritt). Quellen weichen leicht ab, bei 7 und 8 ist der Beginn der Station genommen.
-**Sicherung:** Spielstand als Datei, vom Nutzer selbst in seiner Cloud abgelegt, mit Erinnerung alle 30 Tage (Vorschlag Claude). Laut
+**Sicherung (offen):** Spielstand als Datei, vom Nutzer selbst in seiner Cloud abgelegt, mit Erinnerung alle 30 Tage (Vorschlag Claude). Laut
 Play-Console-Hilfe ist ein vom Nutzer gewählter Upload in die eigene Cloud keine Datenerhebung, solange die App nie auf die Daten zugreift.
 
 ### ✅ Startbildschirm mit Marke (umgesetzt 29.12.2026, ersetzt Paket 6)

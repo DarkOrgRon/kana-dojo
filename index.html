@@ -103,6 +103,30 @@ button{cursor:pointer;font-family:inherit;border:none;background:none;}
 .splitter-box div{position:absolute;inset:0;border:3px solid var(--green);border-radius:20px;background:linear-gradient(145deg,#3a2a18,#1a1a30);animation:splitter 0.7s cubic-bezier(.15,.7,.4,1) forwards;}
 @keyframes splitter{0%{transform:none;opacity:1;}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--dr)) scale(0.6);opacity:0;}}
 #feedback-line small{display:block;font-size:12px;font-weight:400;color:var(--muted);margin-top:2px;}
+/* Fuji-Aufstieg */
+#reset-btn{display:block;width:100%;margin-top:36px;padding:14px;border:1px solid rgba(248,113,113,0.3);border-radius:10px;color:#f87171;font-size:14px;}
+#fuji-heute{text-align:center;font-size:14px;line-height:1.4;padding:10px 12px;margin-bottom:12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);}
+#fuji-heute.fertig{border-color:#3f7d5b;background:rgba(36,82,58,0.45);}
+#fuji-bild{max-width:420px;margin:0 auto 14px;border:1px solid rgba(232,200,122,0.45);border-radius:16px;overflow:hidden;}
+#fuji-bild svg{display:block;width:100%;height:auto;}
+.fj-w{fill:none;stroke:rgba(255,255,255,0.8);stroke-width:2;stroke-dasharray:3 4;stroke-linecap:round;}
+.fj-w.grund{stroke:rgba(20,22,56,0.45);stroke-width:4.5;stroke-dasharray:none;stroke-linejoin:round;}
+.fj-w.da{stroke:#ffd873;stroke-width:3;stroke-dasharray:none;stroke-linejoin:round;}
+.fj-s{fill:#1a1e3c;stroke:rgba(255,255,255,0.55);stroke-width:1.3;}
+.fj-s.da{fill:#e8c87a;stroke:#fff3d0;}
+.fj-s.jetzt{stroke-width:2.6;}
+.fj-n{font-size:9.5px;font-weight:700;fill:#dcd8ee;}
+.fj-n.da{fill:#2a1a00;}
+.fj-t{font-size:10.5px;fill:#e6e2f2;paint-order:stroke;stroke:rgba(20,20,52,0.88);stroke-width:3.4px;stroke-linejoin:round;}
+.fj-t.da{fill:#ffe3a0;font-weight:700;}
+.fj-moench{animation:heroBob 1.1s steps(2) infinite;}
+#fuji-etappe{margin-bottom:16px;}
+.fj-zeile{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--muted);margin-bottom:6px;}
+.fj-zeile b{color:var(--gold);font-size:14px;}
+.fj-balken{height:8px;border-radius:4px;background:rgba(255,255,255,0.1);overflow:hidden;}
+.fj-balken i{display:block;height:100%;background:var(--gold);border-radius:4px;}
+#fuji-zahlen small{font-size:12px;color:var(--muted);}
+.fj-datum{font-size:14px;}
 /* Tagesziele einstellen */
 .ringe{cursor:pointer;}
 .ziel-link{display:block;width:100%;margin-top:14px;padding:11px;border:1px solid var(--border);border-radius:10px;color:var(--gold);font-size:13px;}
@@ -438,10 +462,10 @@ button{cursor:pointer;font-family:inherit;border:none;background:none;}
     <button class="nav-btn active" data-view="quiz" onclick="switchView('quiz')">📝 Quiz</button>
     <button class="nav-btn" data-view="progress" onclick="switchView('progress')">📊 Fortschritt</button>
     <button class="nav-btn" data-view="badges" onclick="switchView('badges')">🏅 Badges</button>
+    <button class="nav-btn" data-view="fuji" onclick="switchView('fuji')" title="Aufstieg auf den Fuji" aria-label="Aufstieg auf den Fuji">🗻</button>
     <button class="nav-btn" data-view="puzzle" onclick="switchView('puzzle')" title="Puzzle-Bild">🧩</button>
     <button class="nav-btn" id="char-switch-btn" onclick="openCharSelect()" title="Charakter wechseln">🥷</button>
     <button class="nav-btn" id="sound-btn" onclick="toggleSound()" title="Ton an/aus">🔊</button>
-    <button class="nav-btn" onclick="resetAll()" style="color:#f87171;border-color:rgba(248,113,113,0.3)!important;" title="Alles zurücksetzen">↺</button>
   </div>
 </div>
 
@@ -515,6 +539,7 @@ button{cursor:pointer;font-family:inherit;border:none;background:none;}
     <div id="history-chart"></div>
     <h3 style="color:var(--gold);margin-bottom:10px;font-size:15px;">Gruppen-Fortschritt</h3>
     <div id="group-list"></div>
+    <button id="reset-btn" onclick="resetAll()">↺ Gesamten Fortschritt zurücksetzen</button>
   </div>
 
   <!-- Badges View -->
@@ -522,6 +547,15 @@ button{cursor:pointer;font-family:inherit;border:none;background:none;}
     <h2 class="view-h">🏅 Abzeichen</h2>
     <p class="view-sub" id="badge-sub"></p>
     <div class="badge-grid" id="badge-grid"></div>
+  </div>
+
+  <!-- Fuji-Aufstieg (31.12.2026): ein Schritt je geuebtem Tag, Gipfel fruehestens nach sieben Jahren -->
+  <div id="view-fuji" style="display:none">
+    <h2 class="view-h sec-h" style="font-size:20px">🗻 Dein Weg auf den Fuji<button class="info-lampe" onclick="openInfo('fuji')" aria-label="Erklärung Fuji-Aufstieg" title="Erklärung">💡</button></h2>
+    <div id="fuji-heute"></div>
+    <div id="fuji-bild"></div>
+    <div id="fuji-etappe"></div>
+    <div class="stat-grid" id="fuji-zahlen"></div>
   </div>
 
   <!-- Puzzle-Bild (Paket F): 16 Teile, je Charakter 4, freigespielt über richtige Antworten -->
@@ -1365,7 +1399,172 @@ function checkMissions(){
       toasts.push({emoji:'🎯',head:'Tagesziel erfüllt!',label:dq.label(zielWert(dq))});
     }
   });
+  toasts.push(...fujiPruefen());
   return toasts;
+}
+
+// ── FUJI-AUFSTIEG (31.12.2026) ────────────────────────────────────────────────
+// Ronnys Langzeitziel: als Moench auf den Mount Fuji, Gipfel fruehestens nach sieben Jahren.
+//  · Tag geuebt = EIGENES Ziel "Fragen" erreicht (S.ziele.fragen, egal ob richtig, egal ob Profi- oder
+//    Normalmodus) -> 1 Schritt hoch, hoechstens einer je Tag.
+//  · Ausgelassen -> Rueckfall waechst: 1. Tag 1 Schritt, 2. Tag in Folge 2, 3. Tag 3 …
+//  · Jede erreichte Station ist gesichert, tiefer faellt man nicht.
+// Hoehen: Yoshida-Route ab Umagaeshi. 'schritt' ist linear ueber die Hoehe gerechnet.
+const FUJI_GIPFEL=2557, FUJI_UNTEN=1450, FUJI_OBEN=3776;
+const FUJI_STATIONEN=[
+  {m:1450,schritt:0},{m:1520,schritt:77},{m:1700,schritt:275},{m:1840,schritt:429},{m:2010,schritt:616},{m:2305,schritt:940},
+  {m:2390,schritt:1033},{m:2700,schritt:1374},{m:3100,schritt:1814},{m:3580,schritt:2342},{m:3776,schritt:2557},
+];
+const fujiHoehe=n=>FUJI_UNTEN+n*(FUJI_OBEN-FUJI_UNTEN)/FUJI_GIPFEL;
+const fujiStation=n=>{let i=0;while(i<10&&n>=FUJI_STATIONEN[i+1].schritt)i++;return i;};
+// Kalendertag verschieben (ueber setDate-Arithmetik, damit die Zeitumstellung keinen Tag verschluckt)
+function tagPlus(tag,n){const [y,m,d]=tag.split('-').map(Number);return fmtLocal(new Date(y,m-1,d+n,12));}
+function fujiHoch(f){
+  f.schritte=Math.min(FUJI_GIPFEL,f.schritte+1);f.luecke=0;f.verlust=0;
+  f.station=Math.max(f.station,fujiStation(f.schritte));
+}
+function fujiZurueck(f){
+  f.luecke++;
+  const vorher=f.schritte;
+  f.schritte=Math.max(FUJI_STATIONEN[f.station].schritt,f.schritte-f.luecke);
+  f.verlust+=vorher-f.schritte;
+}
+// Erster Start mit dieser Version: bisherigen Weg hochrechnen. Der Verlauf kennt hoechstens 60 Uebungstage
+// samt Luecken – die laufen durch die echten Regeln. Fuer Lerntage davor sind die Luecken nicht mehr bekannt,
+// jeder zaehlt als ein Schritt. Eigene Tagesziele gab es noch nicht, deshalb gilt jeder Tag mit einer Antwort.
+function fujiStart(){
+  const gestern=dateOffset(-1), tage=Object.keys(S.history||{}).filter(d=>S.history[d].a>0).sort();
+  const f={schritte:0,station:0,luecke:0,verlust:0,bis:gestern,geuebt:null,max:0};
+  const davor=Math.max(0,(S.daysLearned||0)-tage.length);
+  for(let i=0;i<davor;i++)fujiHoch(f);
+  if(tage.length)for(let d=tage[0];d<=gestern;d=tagPlus(d,1)){if(tage.includes(d))fujiHoch(f);else fujiZurueck(f);}
+  f.max=f.schritte;
+  S.fuji=f;
+}
+// Alle abgeschlossenen Tage seit der letzten Auswertung nachholen
+function fujiNachholen(){
+  if(!S.fuji)fujiStart();
+  const f=S.fuji, gestern=dateOffset(-1);
+  while(f.bis<gestern){f.bis=tagPlus(f.bis,1);if(f.bis!==f.geuebt)fujiZurueck(f);}
+}
+function fujiZiel(){return Math.max(1,Math.round(Number(S.ziele.fragen))||30);}
+// Tagesziel erreicht? Dann einen Schritt hoch (einmal je Tag). Gibt Toast-Eintraege zurueck.
+function fujiPruefen(){
+  const f=S.fuji, heute=getToday();
+  if(!f||f.geuebt===heute||(S.dailyCards||0)<fujiZiel())return[];
+  const station=f.station, oben=f.schritte>=FUJI_GIPFEL;
+  f.geuebt=heute;
+  fujiHoch(f);
+  const neu=f.schritte>f.max;
+  f.max=Math.max(f.max,f.schritte);
+  if(oben)return[];
+  if(f.station===10)return[{emoji:'🗻',head:'Du stehst auf dem Gipfel!',label:'Vom Mönch zum Meister: 3.776 m'}];
+  if(f.station>station)return[{emoji:'🏮',head:'Station '+f.station+' erreicht!',label:FUJI_STATIONEN[f.station].m.toLocaleString('de-DE')+' m, ab jetzt gesichert'}];
+  if(neu&&(f.schritte===7||f.schritte===30))return[{emoji:'🗻',head:f.schritte+' Schritte geschafft!',label:'Dein Mönch ist gut unterwegs'}];
+  return[{emoji:'🗻',head:'Ein Schritt höher!',label:'Dein Mönch ist jetzt auf '+Math.round(fujiHoehe(f.schritte)).toLocaleString('de-DE')+' m'}];
+}
+
+// Zeichnung: Bildflaeche 343 x 480, Hoehe linear, Stationen abwechselnd links und rechts am Weg.
+// Bergform: flacher Kraterrand, oben steil und nach aussen immer flacher (so erkennt man den Fuji).
+const FUJI_Y=n=>404-(fujiHoehe(n)-FUJI_UNTEN)/(FUJI_OBEN-FUJI_UNTEN)*326;
+const FUJI_X=i=>i===10?171.5:171.5+(i%2?1:-1)*(12+(FUJI_Y(FUJI_STATIONEN[i].schritt)-78)/326*62);
+const FUJI_BREITE=y=>32-140*Math.log(1-Math.min(0.985,Math.max(0,y-78)/190));   // halbe Bergbreite auf Hoehe y
+const fjZufall=n=>{const v=Math.sin(n*12.9898)*43758.5453;return v-Math.floor(v);};   // fest je n, damit das Bild nicht flackert
+// Landschaft (aendert sich nie, wird einmal gebaut)
+let _fujiLand=null;
+function fujiLandschaft(){
+  if(_fujiLand)return _fujiLand;
+  const z=fjZufall, f=v=>v.toFixed(1), M=171.5;
+  let li='',re='';
+  for(let y=78;y<=214;y+=8){const w=FUJI_BREITE(y);li=`${f(M-w-(z(y)-.5)*2.4)} ${y}L`+li;re+=`L${f(M+w+(z(y+3)-.5)*2.4)} ${y}`;}
+  const krater='L145 75.5L151 77L158 74L165 76L171.5 78.5L178 77.5L185 74.5L192 76L198 73.5L203 77';
+  const berg='M-20 480L-20 214L'+li.slice(0,-1)+krater+re+'L363 214L363 480Z';
+  // Schneekappe: Zungen laufen faecherfoermig vom Gipfel in die Rinnen
+  const zunge=(u,y)=>`${f(M+u*FUJI_BREITE(y))} ${f(y)}`;
+  const schnee=(tief,kurz,s0)=>{let d='M120 60H223';const n=30;for(let i=n;i>=0;i--){const u=-1.04+i/n*2.08,lang=i%2===0,mitte=1-Math.abs(u)*.35;
+    d+='L'+zunge(u,78+(lang?kurz+z(i+s0)*14:tief*(.55+z(i+s0)*.6))*mitte);}return d+'Z';};
+  let rinnen='';
+  for(let i=0;i<26;i++){const u=-.97+i/25*1.94+(z(i+70)-.5)*.05,y0=118+z(i+40)*40,y1=y0+50+z(i+90)*75;
+    rinnen+=`<path d="M${zunge(u,y0)}Q${zunge(u*1.02,(y0+y1)/2)} ${zunge(u*(1+(z(i)-.5)*.08),Math.min(262,y1))}" stroke="${i%3?'#1c1f4a':'#8d86c4'}" stroke-width="${f(.8+z(i+5)*1.3)}" opacity="${i%3?.34:.26}"/>`;}
+  let schatten='';
+  for(let i=0;i<13;i++){const u=.1+i/12*.88,y1=100+z(i+20)*44;schatten+=`<path d="M${zunge(u*.9,80)}L${zunge(u,y1)}L${zunge(u+.05,y1-14)}L${zunge(u*.9+.06,80)}Z"/>`;}
+  // Wald unterhalb der Baumgrenze (etwa Station 5), nach vorn dunkler
+  const wald=(y,h,farbe,k,op)=>{let d=`M-5 480V${y}`;for(let x=-5;x<350;){const b=5+z(x+k)*5,t=y-h*(.45+z(x+k+9)*.75)+Math.sin((x+k)/37)*5;d+=`L${f(x+b/2)} ${f(t)}L${f(x+b)} ${f(y+Math.sin((x+k)/37)*5)}`;x+=b;}return `<path d="${d}V480Z" fill="${farbe}" opacity="${op}"/>`;};
+  // Fuenfstoeckige Pagode vorn rechts, wie man den Fuji von Fujiyoshida aus kennt
+  let pagode='';
+  for(let i=0;i<5;i++){const y=462-i*12.5,w=17-i*1.9,c=309;
+    pagode+=`<rect x="${c-w*.55}" y="${y-8}" width="${w*1.1}" height="9" fill="#c8452f"/><rect x="${c-w*.55}" y="${y-8}" width="${w*1.1}" height="2" fill="#7c2420"/><path d="M${f(c-w-4)} ${f(y-6.5)}Q${f(c-w*.6)} ${f(y-8.5)} ${f(c-w*.42)} ${f(y-13)}H${f(c+w*.42)}Q${f(c+w*.6)} ${f(y-8.5)} ${f(c+w+4)} ${f(y-6.5)}L${f(c+w+2.5)} ${f(y-5)}H${f(c-w-2.5)}Z" fill="#5d4a7d"/><rect x="${c-2}" y="${y-5}" width="4" height="4.5" fill="#ffd98a"/><path d="M${f(c-w-3)} ${f(y-6.2)}H${f(c+w+3)}" stroke="#e8a05a" stroke-width=".7" opacity=".8"/>`;}
+  pagode+='<path d="M309 400V383M306.5 396H311.5M307 392H311M307.5 388H310.5" stroke="#d8a860" stroke-width="1.2" fill="none"/>';
+  const bluete=(x,y,r,k)=>{let o='';for(let i=0;i<5;i++){const w=i*1.2566+k;o+=`<circle cx="${f(x+Math.cos(w)*r*.75)}" cy="${f(y+Math.sin(w)*r*.75)}" r="${f(r*.62)}"/>`;}return o+`<circle cx="${x}" cy="${y}" r="${f(r*.3)}" fill="#e0587e"/>`;};
+  const zweig=(orte,k)=>orte.map(([x,y,r],i)=>`<g fill="${['#ffd3e0','#ffb9cf','#fff0f4'][i%3]}">${bluete(x,y,r,i+k)}</g>`).join('');
+  const wolke=(x,y,b,o)=>`<g fill="#fff" opacity="${o}"><ellipse cx="${x}" cy="${y}" rx="${b}" ry="${f(b*.09)}"/><ellipse cx="${f(x-b*.25)}" cy="${f(y-b*.07)}" rx="${f(b*.45)}" ry="${f(b*.1)}"/><ellipse cx="${f(x+b*.3)}" cy="${f(y-b*.05)}" rx="${f(b*.36)}" ry="${f(b*.08)}"/></g>`;
+  _fujiLand=`<defs><linearGradient id="fjH" x1="0" y1="0" x2="0" y2="226" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#1b2560"/><stop offset=".38" stop-color="#54488f"/><stop offset=".7" stop-color="#cf6f92"/><stop offset="1" stop-color="#ffc48c"/></linearGradient>
+    <linearGradient id="fjB" x1="0" y1="78" x2="0" y2="330" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#7a77b4"/><stop offset=".4" stop-color="#4f5192"/><stop offset=".75" stop-color="#343a70"/><stop offset="1" stop-color="#26305a"/></linearGradient>
+    <linearGradient id="fjS" x1="110" y1="0" x2="240" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#dfe2fb"/><stop offset=".55" stop-color="#ffffff"/><stop offset="1" stop-color="#ffd9d6"/></linearGradient>
+    <radialGradient id="fjG"><stop offset="0" stop-color="#fff1c9"/><stop offset=".22" stop-color="#ffdf9e" stop-opacity=".85"/><stop offset="1" stop-color="#ffb978" stop-opacity="0"/></radialGradient>
+    <linearGradient id="fjN" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe3e6" stop-opacity="0"/><stop offset=".5" stop-color="#ffe3e6" stop-opacity=".34"/><stop offset="1" stop-color="#ffe3e6" stop-opacity="0"/></linearGradient>
+    <clipPath id="fjC"><path d="${berg}"/></clipPath></defs>
+    <rect width="343" height="480" fill="url(#fjH)"/>
+    ${[[128,18],[176,30],[222,14],[262,40],[302,22],[326,60],[204,52],[140,50],[20,92]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i%3?.8:1.3}" fill="#fff" opacity="${i%2?.5:.85}"/>`).join('')}
+    <circle cx="292" cy="160" r="92" fill="url(#fjG)"/><circle cx="292" cy="160" r="17" fill="#fff3cf"/>
+    ${wolke(44,150,58,.3)}${wolke(318,112,44,.24)}${wolke(20,176,46,.36)}
+    <path d="${berg}" fill="url(#fjB)"/>
+    <g clip-path="url(#fjC)"><path d="M171 70L196 300L343 330V60Z" fill="#141640" opacity=".16"/><g fill="none" stroke-linecap="round">${rinnen}</g>
+      <path d="${schnee(118,34,3)}" fill="#cfd0f2" opacity=".55"/><path d="${schnee(92,26,11)}" fill="url(#fjS)"/><g fill="#8f93cf" opacity=".3">${schatten}</g></g>
+    <path d="M203 77${re}" fill="none" stroke="#ffd7a6" stroke-width="1.6" opacity=".75"/>
+    ${wald(300,9,'#2b4262',0,.8)}${wald(330,12,'#223a54',31,.85)}${wald(362,14,'#1b3047',57,.9)}${wald(396,16,'#15263b',83,.95)}
+    <rect y="206" width="343" height="58" fill="url(#fjN)"/>${wolke(30,238,74,.26)}${wolke(322,250,70,.24)}
+    ${wald(432,20,'#10172c',113,1)}<path d="M0 480V464Q80 446 170 460T343 456V480Z" fill="#0b1020"/>
+    ${pagode}${wald(474,13,'#080c19',141,1)}
+    <g fill="none" stroke="#3a2230" stroke-linecap="round"><path d="M-4 14Q40 20 104 40" stroke-width="3.4"/><path d="M36 20Q52 40 60 58" stroke-width="2"/><path d="M66 27Q88 22 108 14" stroke-width="1.8"/></g>
+    ${zweig([[8,12,6.5],[24,22,6],[40,14,6.5],[46,36,5.5],[58,57,6],[62,26,6.5],[78,18,5.5],[84,37,6],[104,41,5.5],[107,14,5.5],[16,30,5],[70,44,4.5],[94,26,4.5]],0)}
+    ${[[130,66,20],[60,104,-30],[96,86,50],[30,128,10],[250,96,-20],[150,452,30],[70,440,-15]].map(([x,y,w])=>`<ellipse cx="${x}" cy="${y}" rx="2.6" ry="1.5" fill="#ffc6d6" opacity=".85" transform="rotate(${w} ${x} ${y})"/>`).join('')}`;
+  return _fujiLand;
+}
+function fujiPunkt(n){
+  const i=Math.min(9,fujiStation(n)),a=FUJI_STATIONEN[i],b=FUJI_STATIONEN[i+1],t=(n-a.schritt)/(b.schritt-a.schritt);
+  return{x:FUJI_X(i)+(FUJI_X(i+1)-FUJI_X(i))*t,y:FUJI_Y(n)};
+}
+const MOENCH=['......HHHH......','....HHhhhhHH....','..HHhhhhhhhhHH..','.HhhhhhhhhhhhhH.','....SSSSSS....G.','....SKSSKS....B.','....SSSSSS....B.','...RRWWWWRR...B.','..RRRRWWRRRR..B.','..RRrRRRRrRRSSB.','..RRrRRRRrRR..B.','..SSrRRRRrSS..B.','....YYYYYY....B.','....RRRRRR....B.','....RRrrRR....B.','...RRRrrRRR...B.','....WW..WW....B.','....KK..KK....B.'];
+const MOENCH_FARBEN={H:'#8a5a24',h:'#d9a650',S:'#f3c795',K:'#1c1420',R:'#e0702c',r:'#a8481a',W:'#f5efe2',Y:'#e8c87a',B:'#7a4b22',G:'#ffe08a'};
+function fujiSvg(){
+  const f=S.fuji, p=fujiPunkt(f.schritte);
+  const weg=(von,bis)=>{const q=[fujiPunkt(von)];FUJI_STATIONEN.forEach((s,i)=>{if(s.schritt>von&&s.schritt<bis)q.push({x:FUJI_X(i),y:FUJI_Y(s.schritt)});});q.push(bis===FUJI_GIPFEL?{x:FUJI_X(10),y:FUJI_Y(bis)}:fujiPunkt(bis));return q.map(o=>o.x.toFixed(1)+','+o.y.toFixed(1)).join(' ');};
+  const stationen=FUJI_STATIONEN.map((s,i)=>{
+    const x=FUJI_X(i),y=FUJI_Y(s.schritt),da=i<=f.station,li=i%2===0&&i!==10;
+    const text=i===10?`<text x="${da?x-28:x}" y="${y-(da?6:15)}" text-anchor="${da?'end':'middle'}" class="fj-t${da?' da':''}">Gipfel · 3.776 m</text>`
+      :`<text x="${li?x-13:x+13}" y="${y+3.5}" text-anchor="${li?'end':'start'}" class="fj-t${da?' da':''}">${i===0?'Start · ':''}${s.m.toLocaleString('de-DE')} m</text>`;
+    return `<circle cx="${x}" cy="${y}" r="8" class="fj-s${da?' da':''}${i===f.station?' jetzt':''}"/><text x="${x}" y="${y+3.4}" text-anchor="middle" class="fj-n${da?' da':''}">${i===0?'⛩':i}</text>${text}`;
+  }).join('');
+  const px=1.9, mx=p.x-8*px, my=p.y-18*px-6;
+  let moench='';
+  MOENCH.forEach((z,y)=>{[...z].forEach((c,x)=>{if(MOENCH_FARBEN[c])moench+=`<rect x="${(x*px).toFixed(2)}" y="${(y*px).toFixed(2)}" width="${px+0.08}" height="${px+0.08}" fill="${MOENCH_FARBEN[c]}"/>`;});});
+  return `<svg viewBox="0 0 343 480" role="img" aria-label="Mount Fuji, dein Mönch steht auf ${Math.round(fujiHoehe(f.schritte))} Metern">
+    ${fujiLandschaft()}
+    <polyline points="${weg(0,FUJI_GIPFEL)}" class="fj-w grund"/><polyline points="${weg(f.schritte,FUJI_GIPFEL)}" class="fj-w"/>${f.schritte>0?`<polyline points="${weg(0,f.schritte)}" class="fj-w da"/>`:''}
+    ${stationen}
+    <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="#ffe08a" stroke="#3a2408" stroke-width="1.4"/>
+    <g transform="translate(${mx.toFixed(1)} ${my.toFixed(1)})"><g class="fj-moench" shape-rendering="crispEdges">${moench}</g></g></svg>`;
+}
+const fujiDatum=tage=>{const d=new Date();d.setDate(d.getDate()+tage);return d.toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'});};
+function renderFuji(){
+  const f=S.fuji, zahl=n=>n.toLocaleString('de-DE'), geuebt=f.geuebt===getToday(), ziel=fujiZiel();
+  const h=document.getElementById('fuji-heute');
+  h.className=geuebt?'fertig':'';
+  const rest=ziel-(S.dailyCards||0);
+  h.textContent=f.schritte>=FUJI_GIPFEL?'Du bist oben. Vom Mönch zum Meister!'
+    :geuebt?'✓ Der Schritt für heute ist geschafft'
+    :(f.verlust>0?`${f.luecke===1?'1 Tag Pause':f.luecke+' Tage Pause'}, ${f.verlust===1?'1 Schritt':zahl(f.verlust)+' Schritte'} zurück. `:'')+`Heute noch ${rest===1?'1 Frage':zahl(rest)+' Fragen'} bis zum nächsten Schritt`;
+  document.getElementById('fuji-bild').innerHTML=fujiSvg();
+  const i=fujiStation(f.schritte), offen=geuebt?0:1, e=document.getElementById('fuji-etappe');
+  if(i<10){
+    const a=FUJI_STATIONEN[i],b=FUJI_STATIONEN[i+1],noch=b.schritt-f.schritte;
+    e.innerHTML=`<div class="fj-zeile"><span>${i===0?'Start':'Station '+i}</span><b>noch ${noch===1?'1 Schritt':zahl(noch)+' Schritte'}</b><span>${i===9?'Gipfel':'Station '+(i+1)}</span></div><div class="fj-balken"><i style="width:${((f.schritte-a.schritt)/(b.schritt-a.schritt)*100).toFixed(1)}%"></i></div>`;
+  }else e.innerHTML='';
+  const kachel=(l,w)=>`<div class="stat-box"><div class="stat-box-label">${l}</div><div class="stat-box-value">${w}</div></div>`;
+  const wann=n=>`<span class="fj-datum">${fujiDatum(n-offen)}</span>`;
+  document.getElementById('fuji-zahlen').innerHTML=kachel('🏔️ Höhe',zahl(Math.round(fujiHoehe(f.schritte)))+' m')+kachel('👣 Schritte',zahl(f.schritte)+'<small> / 2.557</small>')
+    +(i<10?kachel(i===9?'🗻 Gipfel frühestens':'🏮 Station '+(i+1)+' frühestens',wann(FUJI_STATIONEN[i+1].schritt-f.schritte)):'')+(i<9?kachel('🗻 Gipfel frühestens',wann(FUJI_GIPFEL-f.schritte)):'');
 }
 
 // ── MEISTERSCHAFT (Paket E) ───────────────────────────────────────────────────
@@ -1736,7 +1935,7 @@ const MILESTONE_CFG={
 
 // ── STATE ─────────────────────────────────────────────────────────────────────
 const SK='kana_dojo_v4';
-function defaultState(){return{total:0,correct:0,streak:0,lastDate:null,combo:0,bestCombo:0,unlocked:['あ行'],gStats:{},cStats:{},badges:[],script:'both',dailyTotal:0,dailyDate:null,dailyCorrect:0,daysLearned:0,character:null,charStats:{},charOk:{},sound:true,history:{},box:{},recent:[],seen:{},myMnemo:{},dailyBestCombo:0,dailyCombo:0,dailyCards:0,dailyClaimed:[],ziele:{combo:10,ok:20,fragen:30},proDate:null,proHearts:3,proStats:{a:0,c:0},perfectDays:0,perfectEvalDate:null,puzzleShown:0,gRecent:{},fehlerZeit:{}};}
+function defaultState(){return{total:0,correct:0,streak:0,lastDate:null,combo:0,bestCombo:0,unlocked:['あ行'],gStats:{},cStats:{},badges:[],script:'both',dailyTotal:0,dailyDate:null,dailyCorrect:0,daysLearned:0,character:null,charStats:{},charOk:{},sound:true,history:{},box:{},recent:[],seen:{},myMnemo:{},dailyBestCombo:0,dailyCombo:0,dailyCards:0,dailyClaimed:[],ziele:{combo:10,ok:20,fragen:30},proDate:null,proHearts:3,proStats:{a:0,c:0},perfectDays:0,perfectEvalDate:null,puzzleShown:0,fuji:null,gRecent:{},fehlerZeit:{}};}
 
 let S=defaultState();
 (()=>{try{const d=localStorage.getItem(SK);if(d){const parsed=JSON.parse(d);S={...defaultState(),...parsed};
@@ -1795,6 +1994,7 @@ function pruefeTageswechsel(){
   if(S.dailyDate===today)return;
   runPerfectDayCheck();          // erst den abgeschlossenen Vortag auswerten (Reihenfolge ist wichtig!)
   resetTageszaehler(today);
+  fujiNachholen();
   if(S.lastDate&&S.lastDate!==today&&S.lastDate!==dateOffset(-1))S.streak=0;
   proResetIfNewDay();
   renderHearts();
@@ -1802,6 +2002,7 @@ function pruefeTageswechsel(){
   updateHeader();
   renderMissionStrip();
   if(document.getElementById('view-progress').style.display==='block')renderProgress();
+  if(document.getElementById('view-fuji').style.display==='block')renderFuji();
 }
 
 // ── UNLOCK LOGIC ──────────────────────────────────────────────────────────────
@@ -2428,7 +2629,7 @@ function showBadgeToast(badges){
 
 // ── VIEWS ─────────────────────────────────────────────────────────────────────
 function switchView(v){
-  ['quiz','progress','badges','puzzle','fehler'].forEach(n=>{
+  ['quiz','progress','badges','fuji','puzzle','fehler'].forEach(n=>{
     document.getElementById('view-'+n).style.display=n===v?'block':'none';
   });
   document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.view===v));
@@ -2437,6 +2638,7 @@ function switchView(v){
   if(v==='progress')renderProgress();
   if(v==='badges')renderBadges();
   if(v==='puzzle')renderPuzzle();
+  if(v==='fuji')renderFuji();
   if(v==='fehler')renderFehler();
 }
 
@@ -2560,8 +2762,15 @@ function renderFehler(){
 // den Abzeichen (alle Zeichen einer Gruppe in Leitner-Box 5).
 // 13.12.2026: Erklaerungen hinter der 💡 in den Fortschritt-Abschnitten
 const INFO_TEXTE={
+  fuji:()=>({titel:'🗻 Der Weg auf den Fuji',text:`
+    <p>Dein Mönch will Meister werden. Der Gipfel ist frühestens nach <b>sieben Jahren</b> zu erreichen, und nur, wenn du dranbleibst.</p>
+    <p><b>Ein Schritt je Tag</b> – sobald du dein Tagesziel bei „Beantwortete Fragen“ geschafft hast (gerade ${fujiZiel()}). Richtig oder falsch ist egal, Normal- oder Profimodus auch.</p>
+    <p><b>Pausen kosten Schritte</b> – der erste ausgelassene Tag einen, der zweite in Folge zwei, der dritte drei und so weiter. Nach einem Übungstag geht es wieder bei eins los.</p>
+    <p><b>Stationen sind sicher</b> – hast du eine erreicht, fällst du nie mehr unter sie zurück.</p>
+    <p>Die Höhen folgen der alten Yoshida-Route ab Umagaeshi, dem Ort, an dem früher die Pferde umkehrten.</p>
+    <button class="ziel-link" onclick="openZiele()">🎯 Tagesziele einstellen</button>`}),
   ziele:()=>({titel:'🎯 Deine Tagesziele',text:`
-    <p>Lieber jeden Tag ein kleiner Schritt als gar keiner. Stell ein, was für dich passt.</p>
+    <p>Lieber jeden Tag ein kleiner Schritt als gar keiner. Mit den beantworteten Fragen steigt dein Mönch auf den Fuji 🗻</p>
     ${DAILY_QUESTS.map(dq=>`<div class="ziel-zeile" data-z="${dq.z}"><div class="ziel-kopf"><span>${dq.name}</span>
       <span class="ziel-stell"><button class="ziel-btn" onclick="setzeZiel('${dq.z}',zielWert(DAILY_QUESTS.find(d=>d.z==='${dq.z}'))-1)" aria-label="${dq.name}: weniger">−</button><b></b><button class="ziel-btn" onclick="setzeZiel('${dq.z}',zielWert(DAILY_QUESTS.find(d=>d.z==='${dq.z}'))+1)" aria-label="${dq.name}: mehr">+</button></span></div>
       <input type="range" max="${dq.max}" step="1" oninput="setzeZiel('${dq.z}',this.value)" aria-label="${dq.name}"></div>`).join('')}
@@ -2593,7 +2802,14 @@ function openInfo(id){
   box.style.animation='none';void box.offsetWidth;box.style.animation='';
   document.getElementById('info-overlay').classList.add('open');
 }
-function closeInfo(){document.getElementById('info-overlay').classList.remove('open');}
+function closeInfo(){
+  document.getElementById('info-overlay').classList.remove('open');
+  // Neues Ziel kann den heutigen Fuji-Schritt ausloesen. Erst hier statt beim Verstellen, weil der
+  // Regler beim Ziehen kurz ueber kleine Werte laeuft.
+  const t=fujiPruefen();
+  if(t.length){save();showBadgeToast(t);}
+  if(document.getElementById('view-fuji').style.display==='block')renderFuji();
+}
 
 function renderMissions(){
   const el=document.getElementById('mission-list');
@@ -2997,9 +3213,10 @@ function chooseChar(id){
 
 // ── RESET ALL ─────────────────────────────────────────────────────────────────
 function resetAll(){
-  if(!confirm('Wirklich alles zurücksetzen?\n\nFortschritt, Badges und alle Statistiken werden gelöscht.\nDies kann nicht rückgängig gemacht werden!'))return;
+  if(!confirm('Wirklich alles zurücksetzen?\n\nFortschritt, Badges, dein Fuji-Aufstieg und alle Statistiken werden gelöscht.\nDies kann nicht rückgängig gemacht werden!'))return;
   S=defaultState();
   resetTageszaehler(getToday());
+  fujiStart();
   save();
   switchView('quiz');
   updateHeader();
@@ -3012,6 +3229,8 @@ function resetAll(){
 // ── INIT ──────────────────────────────────────────────────────────────────────
 proResetIfNewDay();
 runPerfectDayCheck();   // abgeschlossene Tage seit dem letzten Start auswerten
+fujiNachholen();        // Fuji: verpasste Tage abziehen, beim ersten Mal bisherigen Weg hochrechnen
+fujiPruefen();          // heute schon genug geuebt (Update mitten am Tag)? Ohne Meldung
 computeUnlocks();       // zweite Grenze (<10 im Training) greift schon beim Start, nicht erst nach der naechsten Antwort
 save();
 updateHeader();
