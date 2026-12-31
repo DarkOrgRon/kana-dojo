@@ -10,7 +10,7 @@ eigenen Spielstand-Speicher (localStorage-Key `kana_dojo_v4`).
 
 ## IST-Stand (31.12.2026, aktuellste Version live)
 Alle Änderungen sind auf GitHub gepusht und live unter https://darkorgron.github.io/kana-dojo/.
-Aktueller Service-Worker-Cache: `kana-dojo-v39`. Letzte Funktionsänderung: Fuji-Aufstieg mit 10 m je Lerntag und Anmarsch (31.12.2026).
+Aktueller Service-Worker-Cache: `kana-dojo-v40`. Letzte Funktionsänderung: Spielstand sichern und wiederherstellen (31.12.2026).
 Seit 05.12.2026 öffnet die nächste Gruppe auch dann, wenn **weniger als 10 freigeschaltete Einträge noch nicht in Box 5** sind
 (Abschnitt „✅ Zweite Freischalt-Grenze").
 Seit 20.09.2026 zeigt die Zeile über dem Quiz eine **Fortschritts-Pille** (Balken über alle 617 Einträge,
@@ -66,8 +66,9 @@ Ebenfalls am 31.12.2026: **Fuji-Aufstieg** (Cache `kana-dojo-v38`, Abschnitt „
 Ronnys Test zu v38: Optik gut, aber „2033 erst den Gipfel erreichen … motiviert mich nicht". Deshalb **10 m je Lerntag, Anmarsch zum Startpunkt,
 sieben Gipfelsiegel** (Cache `kana-dojo-v39`).
 
-**Nächster Schritt:** Ronnys Test-Feedback zu v39, dann **Spielstand-Export/Import** (Schritt 1 des Fahrplans im Abschnitt „🏪 Play Store"; jetzt
-wichtiger, weil der Aufstieg über Jahre nur auf dem Handy gespeichert ist), dann die übrigen Schritte des Fahrplans.
+Ronnys Test zu v39: „Sieht gut aus und macht Spaß auf mehr". Danach **Spielstand-Sicherung** (Cache `kana-dojo-v40`, Abschnitt „✅ Spielstand sichern").
+
+**Nächster Schritt:** Ronny testet Sichern und Wiederherstellen auf dem Handy, dann Schritt 2 des Fahrplans im Abschnitt „🏪 Play Store".
 **Freischaltung bestätigt (Ronny, 28.12.2026):** Nach den Änderungen vom 13.12. kommen wieder neue Begriffe dazu, es fühlt sich
 nicht mehr monoton an, „als ob man auf der Stelle treten würde". Schwellen so lassen. Die Kanji-Gruppen hängen hinter den Wortgruppen an der Kette
 (erste Kanji-Gruppe 数 öffnet nach みちあんない). Paket 6 (Eigenwerbung) ist seit 29.12.2026 als Startbildschirm umgesetzt (passt zum Ziel,
@@ -101,7 +102,7 @@ Ronny veröffentlicht zum ersten Mal eine App: jeden Schritt in einfachen Worten
 Anforderungen am 30.12.2026 in der Play-Console-Hilfe nachgeschlagen; Einordnungen von Claude sind markiert.
 | # | Schritt | Wer | Fertig, wenn |
 |---|---|---|---|
-| 1 | Spielstand-Export/Import | Claude baut, Ronny sichert seinen Stand | Sicherung liegt vor und lässt sich einlesen |
+| 1 | Spielstand-Export/Import (gebaut 31.12.2026, v40; Ronnys Handy-Test offen) | Claude baut, Ronny sichert seinen Stand | Sicherung liegt vor und lässt sich einlesen |
 | 2 | Schriften lokal, Netzwerk-Timeout im Service Worker | Claude | kein Aufruf an Google Fonts mehr, Start ohne Netz unter 3 s |
 | 3 | Datenschutzseite + Impressum, in der App verlinkt | Claude entwirft, Ronny gibt frei (ggf. rechtlich prüfen lassen) | öffentliche Adresse erreichbar |
 | 4 | Maskable-Icon | Claude | Icon wird auf Android nicht beschnitten |
@@ -285,6 +286,20 @@ Kopfzeile „Heute", Verlauf und „Perfekter Tag" zählen weiter nur gewertete 
 Altspielstand · Grenzen 1 (normal) und 10/20/30 (Profi), Umschalten hin und zurück · Wertung nach Versuch 2 und 3 unverändert · Profimodus inkl. Zeitablauf und letztem Herz ·
 60 gemischte Fragen · Übungsfrage · Reset · kein Querscrollen · keine JS-Fehler (45 Prüfungen).
 
+### ✅ Spielstand sichern (umgesetzt 31.12.2026)
+Cache `kana-dojo-v40`. Backup = Git-Historie (Vorstand `6cc85c2`).
+**Grundsatz:** Die App sendet nichts und hat keinen Zugriff auf eine Cloud. Sie erzeugt eine Datei, der Nutzer legt sie selbst ab.
+**Sichern:** Fortschritt-Tab, über dem Reset. „Jetzt sichern" öffnet das Teilen-Menü des Handys (`navigator.share`), sonst Download; „Als Datei auf dieses
+Gerät laden" immer Download. Datei `kana-dojo-sicherung-JJJJ-MM-TT.txt`, Inhalt JSON `{app, format:1, gespeichert, stand}` (`.txt`, weil Chrome `.json`
+nicht teilt). ⚠️ Ob die Datei wirklich in Drive ankam, erfährt die App nicht; sie merkt sich nur die Übergabe (`S.gesichert`).
+**Wiederherstellen:** Datei wählen → Vergleich „Jetzt / Sicherung", erst dann ersetzen. Der alte Stand bleibt in `kana_dojo_v4_vorher` (Knopf „rückgängig").
+Auf einem neuen Handy: Knopf unter der Figurenauswahl. Die Zeit zwischen Sicherung und Wiederherstellung kostet am Fuji nichts, der Streak reißt normal.
+**Prüfung der Datei (`leseSicherung`):** nur Felder aus `defaultState()` mit passendem Typ, HTML-Zeichen entfernt. ⚠️ Neue Felder mit Startwert `null` werden
+dort bewusst nicht automatisch übernommen und müssen einzeln ergänzt werden. Bei unverträglichen Änderungen `format` erhöhen.
+**Erinnerung:** Zeile im Quiz ab 7 Lerntagen, wenn nie oder vor mindestens 30 Tagen gesichert; „Später" = 7 Tage Ruhe (`S.erinnertAm`).
+**Getestet (Browser, 375×812 und 360×640):** Hin- und Rückweg Feld für Feld · Teilen, Abbruch, verweigert · fremde, leere, neuere und manipulierte Dateien ·
+14 Tage Lücke ohne Fuji-Rückfall · rückgängig · Erinnerungsgrenzen · alle früheren Prüfungen (45 und 33). Teilen-Menü und Drive nur auf echtem Handy prüfbar.
+
 ### ✅ Fuji-Aufstieg, zweite Fassung (umgesetzt 31.12.2026, gültig)
 Cache `kana-dojo-v39`. Backup = Git-Historie (Vorstand `c029130`). ⚠️ Ersetzt Zahlen, Zustand und Stationen der ersten Fassung in den zwei Abschnitten darunter.
 **Regeln (Ronny):** 1 Schritt je geübtem Tag = **10 m**. Zuerst der **Anmarsch** vom Meer (0 m) zum Startpunkt (1.450 m, Tag 145), auch dort Rückfall möglich.
@@ -324,7 +339,7 @@ man nicht (Ronny, 31.12.). Start-Schritte = hochgerechneter Ist-Stand (Ronny, 31
 **Stationen (Yoshida-Route, recherchiert 31.12.2026):** Start Umagaeshi 1.450 m (Vorschlag Claude) · 1: 1.520 · 2: 1.700 · 3: 1.840 · 4: 2.010 ·
 5: 2.305 · 6: 2.390 · 7: 2.700 · 8: 3.100 · 9: 3.580 · 10 = Gipfel 3.776 m. Umrechnung linear über die Höhe → erreicht nach 77, 275, 429, 616, 940,
 1.033, 1.374, 1.814, 2.342, 2.557 Schritten (ca. 0,9 m je Schritt). Quellen weichen leicht ab, bei 7 und 8 ist der Beginn der Station genommen.
-**Sicherung (offen):** Spielstand als Datei, vom Nutzer selbst in seiner Cloud abgelegt, mit Erinnerung alle 30 Tage (Vorschlag Claude). Laut
+**Sicherung (umgesetzt mit v40):** Spielstand als Datei, vom Nutzer selbst in seiner Cloud abgelegt, mit Erinnerung alle 30 Tage (Vorschlag Claude). Laut
 Play-Console-Hilfe ist ein vom Nutzer gewählter Upload in die eigene Cloud keine Datenerhebung, solange die App nie auf die Daten zugreift.
 
 ### ✅ Startbildschirm mit Marke (umgesetzt 29.12.2026, ersetzt Paket 6)

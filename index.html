@@ -103,6 +103,22 @@ button{cursor:pointer;font-family:inherit;border:none;background:none;}
 .splitter-box div{position:absolute;inset:0;border:3px solid var(--green);border-radius:20px;background:linear-gradient(145deg,#3a2a18,#1a1a30);animation:splitter 0.7s cubic-bezier(.15,.7,.4,1) forwards;}
 @keyframes splitter{0%{transform:none;opacity:1;}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--dr)) scale(0.6);opacity:0;}}
 #feedback-line small{display:block;font-size:12px;font-weight:400;color:var(--muted);margin-top:2px;}
+/* Spielstand sichern */
+#sicherung{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 12px;}
+.si-stand{font-size:13px;color:var(--text);margin-bottom:12px;}
+.si-stand.offen{color:var(--gold);}
+.si-gold{display:block;width:100%;padding:14px;border-radius:12px;background:var(--gold);color:#1a1408;font-size:16px;font-weight:700;}
+.si-link{display:block;width:100%;padding:11px;margin-top:10px;border:1px solid var(--border);border-radius:10px;color:var(--gold);font-size:14px;}
+#sicher-hinweis{display:flex;align-items:center;gap:8px;max-width:420px;margin:0 auto 4px;padding:10px 12px;border:1px solid rgba(232,200,122,0.45);border-radius:12px;background:rgba(232,200,122,0.08);font-size:13px;line-height:1.35;}
+#sicher-hinweis[hidden]{display:none;}
+#sicher-hinweis span{flex:1;}
+#sicher-hinweis button{padding:9px 11px;border-radius:9px;font-size:13px;color:var(--muted);white-space:nowrap;}
+#sicher-hinweis button.ja{background:var(--gold);color:#1a1408;font-weight:700;}
+.si-vergleich{width:100%;border-collapse:collapse;font-size:13px;margin:4px 0 14px;}
+.si-vergleich th{color:var(--gold);font-weight:700;padding:6px 4px;text-align:right;}
+.si-vergleich td{padding:7px 4px;border-top:1px solid var(--border);text-align:right;}
+.si-vergleich td:first-child{text-align:left;color:var(--muted);}
+#cs-wieder{display:none;color:var(--gold);font-size:14px;padding:10px 16px;border:1px solid var(--border);border-radius:10px;margin-bottom:auto;}
 /* Fuji-Aufstieg */
 #reset-btn{display:block;width:100%;margin-top:36px;padding:14px;border:1px solid rgba(248,113,113,0.3);border-radius:10px;color:#f87171;font-size:14px;}
 #fuji-heute{text-align:center;font-size:14px;line-height:1.4;padding:10px 12px;margin-bottom:12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);}
@@ -170,7 +186,7 @@ button{cursor:pointer;font-family:inherit;border:none;background:none;}
 .sec-h{color:var(--gold);margin-bottom:10px;font-size:15px;display:flex;align-items:center;justify-content:space-between;}
 .info-lampe{background:none;border:1px solid var(--border);border-radius:50%;width:30px;height:30px;font-size:15px;line-height:1;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;}
 .info-lampe:hover{background:rgba(255,255,255,0.08);}
-#info-overlay{position:fixed;inset:0;z-index:19800;background:rgba(5,5,12,0.94);display:none;align-items:center;justify-content:center;padding:20px;perspective:900px;}
+#info-overlay{position:fixed;inset:0;z-index:20500;background:rgba(5,5,12,0.94);display:none;align-items:center;justify-content:center;padding:20px;perspective:900px;}
 #info-overlay.open{display:flex;}
 #info-box{position:relative;background:#15151f;box-shadow:0 10px 40px rgba(0,0,0,0.6);border:1px solid var(--gold);border-radius:16px;padding:20px 18px 18px;max-width:420px;width:100%;max-height:85vh;overflow-y:auto;animation:infoDreh 0.45s ease;}
 #info-box h3{color:var(--gold);font-size:17px;margin:0 32px 12px 0;font-family:'Zen Antique Soft',serif;}
@@ -446,7 +462,11 @@ button{cursor:pointer;font-family:inherit;border:none;background:none;}
       <div class="cs-desc">Unerschütterliche Kraft.<br>Angriff: Stampf-Schockwelle</div>
     </button>
   </div>
+  <button id="cs-wieder" onclick="sicherungOeffnen()">📂 Ich habe schon einen Spielstand</button>
 </div>
+
+<!-- Dateiauswahl fuer die Wiederherstellung. Ohne accept: Google Drive graut sonst je nach Handy gueltige Dateien aus -->
+<input type="file" id="sicher-datei" hidden onchange="sicherungGewaehlt(this)"/>
 
 <div id="header">
   <div class="logo">
@@ -492,6 +512,7 @@ button{cursor:pointer;font-family:inherit;border:none;background:none;}
   <!-- Quiz View -->
   <div id="view-quiz">
     <!-- Profimodus-Leiste: Herzen + Countdown (nur im Profimodus sichtbar) -->
+    <div id="sicher-hinweis" hidden></div>
     <div id="pro-status">
       <span id="pro-hearts"></span>
       <div id="pro-timer-wrap"><div id="pro-timer"></div></div>
@@ -541,6 +562,8 @@ button{cursor:pointer;font-family:inherit;border:none;background:none;}
     <div id="history-chart"></div>
     <h3 style="color:var(--gold);margin-bottom:10px;font-size:15px;">Gruppen-Fortschritt</h3>
     <div id="group-list"></div>
+    <h3 class="sec-h" style="margin-top:28px">💾 Spielstand sichern<button class="info-lampe" onclick="openInfo('sichern')" aria-label="Erklärung Sicherung" title="Erklärung">💡</button></h3>
+    <div id="sicherung"></div>
     <button id="reset-btn" onclick="resetAll()">↺ Gesamten Fortschritt zurücksetzen</button>
   </div>
 
@@ -1993,7 +2016,7 @@ const MILESTONE_CFG={
 
 // ── STATE ─────────────────────────────────────────────────────────────────────
 const SK='kana_dojo_v4';
-function defaultState(){return{total:0,correct:0,streak:0,lastDate:null,combo:0,bestCombo:0,unlocked:['あ行'],gStats:{},cStats:{},badges:[],script:'both',dailyTotal:0,dailyDate:null,dailyCorrect:0,daysLearned:0,character:null,charStats:{},charOk:{},sound:true,history:{},box:{},recent:[],seen:{},myMnemo:{},dailyBestCombo:0,dailyCombo:0,dailyCards:0,dailyClaimed:[],ziele:{combo:10,ok:20,fragen:30},proDate:null,proHearts:3,proStats:{a:0,c:0},perfectDays:0,perfectEvalDate:null,puzzleShown:0,fuji:null,gRecent:{},fehlerZeit:{}};}
+function defaultState(){return{total:0,correct:0,streak:0,lastDate:null,combo:0,bestCombo:0,unlocked:['あ行'],gStats:{},cStats:{},badges:[],script:'both',dailyTotal:0,dailyDate:null,dailyCorrect:0,daysLearned:0,character:null,charStats:{},charOk:{},sound:true,history:{},box:{},recent:[],seen:{},myMnemo:{},dailyBestCombo:0,dailyCombo:0,dailyCards:0,dailyClaimed:[],ziele:{combo:10,ok:20,fragen:30},proDate:null,proHearts:3,proStats:{a:0,c:0},perfectDays:0,perfectEvalDate:null,puzzleShown:0,fuji:null,gRecent:{},fehlerZeit:{},gesichert:null,erinnertAm:null};}
 
 let S=defaultState();
 (()=>{try{const d=localStorage.getItem(SK);if(d){const parsed=JSON.parse(d);S={...defaultState(),...parsed};
@@ -2058,6 +2081,7 @@ function pruefeTageswechsel(){
   renderHearts();
   save();
   updateHeader();
+  zeigeSicherung();
   renderMissionStrip();
   if(document.getElementById('view-progress').style.display==='block')renderProgress();
   if(document.getElementById('view-fuji').style.display==='block')renderFuji();
@@ -2711,6 +2735,7 @@ function renderProgress(){
   document.getElementById('p-perfect').textContent=(S.perfectDays||0);
   renderMissions();
   renderFehlerLinks();
+  zeigeSicherung();
   renderLeitner();
   renderHistory();
   const gl=document.getElementById('group-list');
@@ -2820,6 +2845,29 @@ function renderFehler(){
 // den Abzeichen (alle Zeichen einer Gruppe in Leitner-Box 5).
 // 13.12.2026: Erklaerungen hinter der 💡 in den Fortschritt-Abschnitten
 const INFO_TEXTE={
+  sichern:()=>({titel:'💾 Spielstand sichern',text:`
+    <p>Dein Fortschritt liegt nur auf diesem Gerät. Wir haben keinen Server und sehen deine Daten nie.</p>
+    <p><b>Jetzt sichern</b> erstellt eine kleine Datei. Im Menü wählst du selbst, wo sie hinkommt, zum Beispiel Google Drive.</p>
+    <p><b>Wiederherstellen</b> – auf einem neuen Handy öffnest du die App und wählst die Datei aus. Alles ist wieder da: Kana, Badges, Figuren und dein Weg auf den Fuji.</p>
+    <p>Die Zeit zwischen Sicherung und Wiederherstellung zählt am Fuji nicht als Pause. Der Streak beginnt nach einer Lücke neu.</p>
+    <p>Alle ${SICHER_TAGE} Tage erinnert dich die App daran. Es reicht, wenn du die neueste Datei aufhebst.</p>`}),
+  sicherfehler:()=>({titel:'📂 Das hat nicht geklappt',text:`
+    <p>${_sicherFehler}</p>
+    <p>Die richtige Datei heißt zum Beispiel <b>kana-dojo-sicherung-${getToday()}.txt</b>. An deinem Spielstand wurde nichts geändert.</p>
+    <button class="ziel-link" onclick="closeInfo();sicherungOeffnen()">Andere Datei wählen</button>`}),
+  wiederherstellen:()=>{
+    const n=_sicherung.stand, zeit=_sicherung.zeit, zahl=v=>Math.round(v||0).toLocaleString('de-DE');
+    const gem=x=>ALL_KANA.filter(k=>x.box&&x.box[k.char]===5).length, m=x=>x.fuji?zahl(fujiHoehe(x.fuji.schritte))+' m':'–';
+    const zeile=(l,a,b)=>`<tr><td>${l}</td><td>${a}</td><td>${b}</td></tr>`;
+    return{titel:'📂 Wiederherstellen?',text:`
+    <p>Sicherung vom <b>${zeit?zeit.toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'})+', '+zeit.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr':'unbekannten Datum'}</b></p>
+    <table class="si-vergleich"><tr><th></th><th>Jetzt</th><th>Sicherung</th></tr>
+    ${zeile('Lerntage',zahl(S.daysLearned),zahl(n.daysLearned))}${zeile('Antworten',zahl(S.total),zahl(n.total))}${zeile('Gemeistert',gem(S),gem(n))}${zeile('Badges',zahl(S.badges.length),zahl(n.badges.length))}${zeile('Fuji',m(S),m(n))}</table>
+    ${S.total>n.total?'<p>⚠️ Dein jetziger Stand ist weiter als die Sicherung.</p>':''}
+    <p>Dein jetziger Spielstand wird ersetzt.</p>
+    <button class="si-gold" onclick="wiederherstellen()">Wiederherstellen</button>
+    <button class="si-link" onclick="closeInfo()">Abbrechen</button>`};
+  },
   fuji:()=>({titel:'🗻 Der Weg auf den Fuji',text:`
     <p><b>10 Meter je Tag</b> – sobald du dein Tagesziel bei „Beantwortete Fragen“ geschafft hast (gerade ${fujiZiel()}). Richtig oder falsch ist egal, Normal- oder Profimodus auch.</p>
     <p><b>Erst der Weg zum Berg</b> – dein Mönch startet am Meer. Nach 145 Tagen steht er auf 1.450 m am Startpunkt, dann beginnt der Aufstieg über zehn Stationen bis auf 3.776 m.</p>
@@ -3258,6 +3306,7 @@ function openCharSelect(){
     if(!okEl){okEl=document.createElement('div');okEl.className='cs-ok';lvEl.after(okEl);}
     okEl.textContent=charOkOf(S,id).toLocaleString('de-DE')+' richtige';
   });
+  document.getElementById('cs-wieder').style.display=S.total>0?'none':'block';   // nur bei neuem Spielstand
   document.getElementById('char-select').classList.add('open');
 }
 function chooseChar(id){
@@ -3269,15 +3318,162 @@ function chooseChar(id){
   spawnParticles(12);
 }
 
+// ── SPIELSTAND SICHERN (31.12.2026) ───────────────────────────────────────────
+// Die App schickt selbst nichts ins Netz: Sie erzeugt eine Datei, und der Nutzer legt sie ueber das
+// Teilen-Menue (z. B. Google Drive) oder als Download dort ab, wo er will.
+// Dateiendung .txt, weil das Teilen-Menue von Chrome keine .json-Dateien annimmt; der Inhalt ist JSON.
+const SK_VORHER=SK+'_vorher', SICHER_TAGE=30, SICHER_SPAETER=7, SICHER_AB_LERNTAGEN=7;
+function sicherungsDatei(){
+  const stand={...S,gesichert:getToday(),erinnertAm:null};
+  const inhalt=JSON.stringify({app:'kana-dojo',format:1,gespeichert:new Date().toISOString(),stand});
+  return new File([inhalt],'kana-dojo-sicherung-'+getToday()+'.txt',{type:'text/plain'});
+}
+function alsGesichertMerken(){
+  S.gesichert=getToday();S.erinnertAm=null;
+  save();
+  zeigeSicherung();
+}
+function sicherungLaden(){
+  const d=sicherungsDatei(), url=URL.createObjectURL(d), a=document.createElement('a');
+  a.href=url;a.download=d.name;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+  alsGesichertMerken();
+  showBadgeToast([{emoji:'💾',head:'Sicherung gespeichert',label:'Du findest sie bei deinen Downloads'}]);
+}
+async function sicherungTeilen(){
+  // Browser bitten, den Speicher nicht von sich aus aufzuraeumen (schadet nie, hilft bei vollem Handy)
+  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
+  const datei=sicherungsDatei(), daten={files:[datei]};
+  if(!(navigator.canShare&&navigator.canShare(daten))){sicherungLaden();return;}
+  try{
+    await navigator.share(daten);
+    alsGesichertMerken();
+    showBadgeToast([{emoji:'💾',head:'Sicherung übergeben',label:'Dein Spielstand ist jetzt doppelt da'}]);
+  }catch(e){
+    if(e&&e.name==='AbortError')return;      // Nutzer hat das Teilen-Menue geschlossen: nichts gesichert
+    sicherungLaden();
+  }
+}
+function tageSeit(tag){
+  const [y,m,d]=tag.split('-').map(Number), h=new Date();
+  return Math.round((Date.UTC(h.getFullYear(),h.getMonth(),h.getDate())-Date.UTC(y,m-1,d))/864e5);
+}
+const vorTagen=n=>n<=0?'heute':n===1?'gestern':'vor '+n+' Tagen';
+function zeigeSicherung(){
+  const el=document.getElementById('sicherung');
+  let vorher=null;
+  try{vorher=localStorage.getItem(SK_VORHER);}catch(e){}
+  el.innerHTML=`<div class="si-stand${S.gesichert?'':' offen'}">${S.gesichert?'✓ Zuletzt gesichert: '+vorTagen(tageSeit(S.gesichert)):'Noch nie gesichert. Dein Spielstand liegt nur auf diesem Gerät.'}</div>
+    <button class="si-gold" onclick="sicherungTeilen()">💾 Jetzt sichern</button>
+    <button class="si-link" onclick="sicherungLaden()">Als Datei auf dieses Gerät laden</button>
+    <button class="si-link" onclick="sicherungOeffnen()">📂 Sicherung wiederherstellen</button>
+    ${vorher?'<button class="si-link" onclick="wiederherstellenZurueck()">↩ Letzte Wiederherstellung rückgängig machen</button>':''}`;
+  // Hinweis im Quiz: ab einer Woche Lernzeit, wenn die letzte Sicherung 30 Tage her ist (oder fehlt)
+  const faellig=(S.daysLearned||0)>=SICHER_AB_LERNTAGEN&&(!S.gesichert||tageSeit(S.gesichert)>=SICHER_TAGE)
+    &&(!S.erinnertAm||tageSeit(S.erinnertAm)>=SICHER_SPAETER);
+  const h=document.getElementById('sicher-hinweis');
+  h.hidden=!faellig;
+  if(faellig)h.innerHTML=`<span>${S.gesichert?'Letzte Sicherung '+vorTagen(tageSeit(S.gesichert)):'Dein Spielstand ist noch nicht gesichert'}</span><button onclick="sicherungSpaeter()">Später</button><button class="ja" onclick="sicherungTeilen()">💾 Sichern</button>`;
+}
+function sicherungSpaeter(){S.erinnertAm=getToday();save();zeigeSicherung();}
+
+function sicherungOeffnen(){const e=document.getElementById('sicher-datei');e.value='';e.click();}
+// Fremde Dateien nie blind uebernehmen: nur bekannte Felder mit passendem Typ, Texte ohne HTML-Zeichen
+// (einige Werte landen in innerHTML). Wirft einen Fehler mit einer Meldung fuer den Nutzer.
+function leseSicherung(text){
+  let o;
+  try{o=JSON.parse(text.replace(/^\uFEFF/,''));}catch(e){throw new Error('Das ist keine Kana-Dojo-Sicherung.');}
+  if(!o||o.app!=='kana-dojo'||!o.stand||typeof o.stand!=='object'||Array.isArray(o.stand))throw new Error('Das ist keine Kana-Dojo-Sicherung.');
+  if(!(o.format<=1))throw new Error('Die Sicherung stammt aus einer neueren App-Version. Öffne die App einmal mit Internet und versuch es noch einmal.');
+  const art=v=>v===null?'null':Array.isArray(v)?'array':typeof v;
+  const sauber=v=>{
+    switch(art(v)){
+      case 'string':return v.replace(/[<>&"'`]/g,'').slice(0,200);
+      case 'number':return Number.isFinite(v)?v:0;
+      case 'boolean':case 'null':return v;
+      case 'array':return v.slice(0,2000).map(sauber);
+      case 'object':{const n={};Object.keys(v).forEach(k=>{if(k!=='__proto__')n[sauber(k)]=sauber(v[k]);});return n;}
+    }
+    return null;
+  };
+  // Tabellen Zeichen/Gruppe/Tag -> Zahl oder {a,c}: kaputte Eintraege einzeln weglassen
+  const zahlen=v=>Object.fromEntries(Object.entries(v).filter(([,x])=>typeof x==='number'));
+  const paare=v=>Object.fromEntries(Object.entries(v).filter(([,x])=>x&&typeof x.a==='number'&&typeof x.c==='number'));
+  const tag=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)?v:null;
+  const neu=defaultState(), roh=o.stand;
+  Object.keys(neu).forEach(k=>{if(k in roh&&neu[k]!==null&&art(roh[k])===art(neu[k]))neu[k]=sauber(roh[k]);});
+  ['gStats','cStats','history'].forEach(k=>{neu[k]=paare(neu[k]);});
+  neu.history=Object.fromEntries(Object.entries(neu.history).filter(([d])=>tag(d)));
+  ['charStats','charOk','box','seen','fehlerZeit','ziele'].forEach(k=>{neu[k]=zahlen(neu[k]);});
+  neu.ziele={...defaultState().ziele,...neu.ziele};
+  neu.gRecent=Object.fromEntries(Object.entries(neu.gRecent).filter(([,x])=>Array.isArray(x)));
+  neu.proStats=typeof neu.proStats.a==='number'&&typeof neu.proStats.c==='number'?neu.proStats:{a:0,c:0};
+  // Eigene Merkhilfen stehen nur im Textfeld: Zeichen wie & oder " bleiben erhalten
+  neu.myMnemo={};
+  if(art(roh.myMnemo)==='object')Object.keys(roh.myMnemo).forEach(k=>{if(k!=='__proto__'&&typeof roh.myMnemo[k]==='string')neu.myMnemo[sauber(k)]=roh.myMnemo[k].slice(0,2000);});
+  neu.unlocked=neu.unlocked.filter(g=>GROUP_ORDER.includes(g));
+  if(!neu.unlocked.length)neu.unlocked=['あ行'];
+  neu.character=typeof roh.character==='string'&&Object.prototype.hasOwnProperty.call(SPRITES,roh.character)?roh.character:null;
+  ['lastDate','dailyDate','proDate','perfectEvalDate','gesichert'].forEach(k=>{neu[k]=tag(roh[k]);});
+  const f=roh.fuji;
+  if(art(f)==='object'&&tag(f.bis)&&typeof f.schritte==='number'){
+    const z=(v,max)=>Math.min(max,Math.max(0,Math.round(Number(v))||0));
+    const n=z(f.schritte,FUJI_GIPFEL);
+    neu.fuji={schritte:n,punkt:fujiIndex(n),gipfel:z(f.gipfel,999),luecke:z(f.luecke,99999),verlust:z(f.verlust,99999),bis:f.bis,geuebt:tag(f.geuebt),max:z(f.max,FUJI_GIPFEL)};
+  }
+  const zeit=new Date(o.gespeichert);
+  return{stand:neu,zeit:isNaN(zeit)?null:zeit};
+}
+let _sicherung=null;
+async function sicherungGewaehlt(eingabe){
+  const d=eingabe.files&&eingabe.files[0];
+  if(!d)return;
+  try{
+    if(d.size>5e6)throw new Error('Das ist keine Kana-Dojo-Sicherung.');
+    _sicherung=leseSicherung(await d.text());
+    openInfo('wiederherstellen');
+  }catch(e){
+    _sicherung=null;
+    _sicherFehler=(e&&e.message)||'Die Datei lässt sich nicht lesen.';
+    openInfo('sicherfehler');
+  }
+}
+let _sicherFehler='';
+function spielstandEinsetzen(neu){
+  S=neu;
+  save();
+  try{sessionStorage.setItem('kana_dojo_wieder','1');}catch(e){}
+  location.reload();
+}
+function wiederherstellen(){
+  if(!_sicherung)return;
+  const neu=_sicherung.stand;
+  // Die Zeit seit der Sicherung ist keine Lernpause (z. B. Handy verloren): kein Rueckfall am Fuji
+  if(neu.fuji&&neu.fuji.bis<dateOffset(-1))neu.fuji.bis=dateOffset(-1);
+  // Bisherigen Stand aufheben, falls es die falsche Datei war (nur wenn es etwas aufzuheben gibt)
+  try{if(S.total>0||S.dailyCards>0)localStorage.setItem(SK_VORHER,JSON.stringify(S));}catch(e){}
+  spielstandEinsetzen(neu);
+}
+function wiederherstellenZurueck(){
+  let v=null;
+  try{v=JSON.parse(localStorage.getItem(SK_VORHER));}catch(e){}
+  if(!v||!confirm('Zurück zu dem Spielstand vor der Wiederherstellung?\n\nWas du seitdem geübt hast, geht dabei verloren.'))return;
+  try{localStorage.removeItem(SK_VORHER);}catch(e){}
+  spielstandEinsetzen({...defaultState(),...v});
+}
+
 // ── RESET ALL ─────────────────────────────────────────────────────────────────
 function resetAll(){
-  if(!confirm('Wirklich alles zurücksetzen?\n\nFortschritt, Badges, dein Fuji-Aufstieg und alle Statistiken werden gelöscht.\nDies kann nicht rückgängig gemacht werden!'))return;
+  if(!confirm('Wirklich alles zurücksetzen?\n\nFortschritt, Badges, dein Fuji-Aufstieg und alle Statistiken werden gelöscht.\nDies kann nicht rückgängig gemacht werden!\n\nTipp: Weiter oben kannst du deinen Spielstand vorher sichern.'))return;
+  try{localStorage.removeItem(SK_VORHER);}catch(e){}
   S=defaultState();
   resetTageszaehler(getToday());
   fujiStart();
   save();
   switchView('quiz');
   updateHeader();
+  zeigeSicherung();
   renderHero();
   renderQuestion();
   openCharSelect();
@@ -3296,6 +3492,12 @@ updateSoundBtn();
 renderHero();
 renderQuestion();
 if(!S.character)openCharSelect();
+zeigeSicherung();
+// Nach einer Wiederherstellung: Meldung erst, wenn der Startbildschirm weg ist
+try{if(sessionStorage.getItem('kana_dojo_wieder')){
+  sessionStorage.removeItem('kana_dojo_wieder');
+  setTimeout(()=>showBadgeToast([{emoji:'📂',head:'Willkommen zurück!',label:'Dein Spielstand ist wieder da'}]),4400);
+}}catch(e){}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pruefeTageswechsel();});
 setInterval(pruefeTageswechsel,30000);
 </script>
