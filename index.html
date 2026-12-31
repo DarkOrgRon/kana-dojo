@@ -125,8 +125,10 @@ button{cursor:pointer;font-family:inherit;border:none;background:none;}
 .fj-zeile b{color:var(--gold);font-size:14px;}
 .fj-balken{height:8px;border-radius:4px;background:rgba(255,255,255,0.1);overflow:hidden;}
 .fj-balken i{display:block;height:100%;background:var(--gold);border-radius:4px;}
-#fuji-zahlen small{font-size:12px;color:var(--muted);}
-.fj-datum{font-size:14px;}
+.fj-breit{grid-column:1/-1;}
+.fj-siegelreihe{display:flex;justify-content:space-between;margin-top:8px;}
+.fj-siegel{width:34px;height:34px;border-radius:8px;border:1.5px dashed rgba(232,200,122,0.3);color:rgba(232,200,122,0.25);display:flex;align-items:center;justify-content:center;font-size:17px;}
+.fj-siegel.da{border:2px solid #ff8a70;background:#c23a26;color:#fff3e6;transform:rotate(-4deg);}
 /* Tagesziele einstellen */
 .ringe{cursor:pointer;}
 .ziel-link{display:block;width:100%;margin-top:14px;padding:11px;border:1px solid var(--border);border-radius:10px;color:var(--gold);font-size:13px;}
@@ -549,7 +551,7 @@ button{cursor:pointer;font-family:inherit;border:none;background:none;}
     <div class="badge-grid" id="badge-grid"></div>
   </div>
 
-  <!-- Fuji-Aufstieg (31.12.2026): ein Schritt je geuebtem Tag, Gipfel fruehestens nach sieben Jahren -->
+  <!-- Fuji-Aufstieg (31.12.2026): zehn Hoehenmeter je geuebtem Tag, erst zum Startpunkt, dann auf den Berg -->
   <div id="view-fuji" style="display:none">
     <h2 class="view-h sec-h" style="font-size:20px">🗻 Dein Weg auf den Fuji<button class="info-lampe" onclick="openInfo('fuji')" aria-label="Erklärung Fuji-Aufstieg" title="Erklärung">💡</button></h2>
     <div id="fuji-heute"></div>
@@ -1404,29 +1406,34 @@ function checkMissions(){
 }
 
 // ── FUJI-AUFSTIEG (31.12.2026) ────────────────────────────────────────────────
-// Ronnys Langzeitziel: als Moench auf den Mount Fuji, Gipfel fruehestens nach sieben Jahren.
+// Als Moench auf den Mount Fuji: 1 Schritt je geuebtem Tag = 10 Hoehenmeter (Ronny, 31.12.2026, vorher
+// sieben Jahre bis zum Gipfel). Erst der Anmarsch vom Meer zum Startpunkt (145 Tage), dann der Berg.
 //  · Tag geuebt = EIGENES Ziel "Fragen" erreicht (S.ziele.fragen, egal ob richtig, egal ob Profi- oder
-//    Normalmodus) -> 1 Schritt hoch, hoechstens einer je Tag.
+//    Normalmodus) -> 1 Schritt, hoechstens einer je Tag.
 //  · Ausgelassen -> Rueckfall waechst: 1. Tag 1 Schritt, 2. Tag in Folge 2, 3. Tag 3 …
-//  · Jede erreichte Station ist gesichert, tiefer faellt man nicht.
-// Hoehen: Yoshida-Route ab Umagaeshi. 'schritt' ist linear ueber die Hoehe gerechnet.
-const FUJI_GIPFEL=2557, FUJI_UNTEN=1450, FUJI_OBEN=3776;
-const FUJI_STATIONEN=[
-  {m:1450,schritt:0},{m:1520,schritt:77},{m:1700,schritt:275},{m:1840,schritt:429},{m:2010,schritt:616},{m:2305,schritt:940},
-  {m:2390,schritt:1033},{m:2700,schritt:1374},{m:3100,schritt:1814},{m:3580,schritt:2342},{m:3776,schritt:2557},
-];
-const fujiHoehe=n=>FUJI_UNTEN+n*(FUJI_OBEN-FUJI_UNTEN)/FUJI_GIPFEL;
-const fujiStation=n=>{let i=0;while(i<10&&n>=FUJI_STATIONEN[i+1].schritt)i++;return i;};
+//  · Jeder erreichte Punkt ist gesichert, tiefer faellt man nicht.
+//  · Nach dem Gipfel beginnt am naechsten Uebungstag ein neuer Aufstieg, jeder Gipfel bringt ein Siegel.
+const FUJI_GIPFEL=378, FUJI_SIEGEL=7, FUJI_BERG=3;      // FUJI_BERG = Index des Startpunkts, ab da Bergbild
+const FUJI_PUNKTE=[
+  {m:0,name:'Küste',z:'海'},{m:400,name:'Teehaus',z:'茶'},{m:850,name:'Sengen-Schrein',z:'社'},{m:1450,name:'Startpunkt',z:'登'},
+  ...[1520,1700,1840,2010,2305,2390,2700,3100,3580].map((m,i)=>({m,name:'Station '+(i+1),z:String(i+1)})),
+  {m:3776,name:'Gipfel',z:'10'},
+].map(o=>({...o,schritt:Math.ceil(o.m/10)}));
+const FUJI_LETZTER=FUJI_PUNKTE.length-1;
+const fujiHoehe=n=>Math.min(3776,n*10);
+const fujiIndex=n=>{let i=0;while(i<FUJI_LETZTER&&n>=FUJI_PUNKTE[i+1].schritt)i++;return i;};
 // Kalendertag verschieben (ueber setDate-Arithmetik, damit die Zeitumstellung keinen Tag verschluckt)
 function tagPlus(tag,n){const [y,m,d]=tag.split('-').map(Number);return fmtLocal(new Date(y,m-1,d+n,12));}
 function fujiHoch(f){
-  f.schritte=Math.min(FUJI_GIPFEL,f.schritte+1);f.luecke=0;f.verlust=0;
-  f.station=Math.max(f.station,fujiStation(f.schritte));
+  if(f.schritte>=FUJI_GIPFEL){f.schritte=0;f.punkt=0;}      // neuer Aufstieg, wieder ab der Kueste
+  f.schritte++;f.luecke=0;f.verlust=0;
+  f.punkt=Math.max(f.punkt,fujiIndex(f.schritte));
+  if(f.schritte===FUJI_GIPFEL)f.gipfel++;
 }
 function fujiZurueck(f){
   f.luecke++;
   const vorher=f.schritte;
-  f.schritte=Math.max(FUJI_STATIONEN[f.station].schritt,f.schritte-f.luecke);
+  f.schritte=Math.max(FUJI_PUNKTE[f.punkt].schritt,f.schritte-f.luecke);
   f.verlust+=vorher-f.schritte;
 }
 // Erster Start mit dieser Version: bisherigen Weg hochrechnen. Der Verlauf kennt hoechstens 60 Uebungstage
@@ -1434,7 +1441,7 @@ function fujiZurueck(f){
 // jeder zaehlt als ein Schritt. Eigene Tagesziele gab es noch nicht, deshalb gilt jeder Tag mit einer Antwort.
 function fujiStart(){
   const gestern=dateOffset(-1), tage=Object.keys(S.history||{}).filter(d=>S.history[d].a>0).sort();
-  const f={schritte:0,station:0,luecke:0,verlust:0,bis:gestern,geuebt:null,max:0};
+  const f={schritte:0,punkt:0,gipfel:0,luecke:0,verlust:0,bis:gestern,geuebt:null,max:0};
   const davor=Math.max(0,(S.daysLearned||0)-tage.length);
   for(let i=0;i<davor;i++)fujiHoch(f);
   if(tage.length)for(let d=tage[0];d<=gestern;d=tagPlus(d,1)){if(tage.includes(d))fujiHoch(f);else fujiZurueck(f);}
@@ -1444,6 +1451,11 @@ function fujiStart(){
 // Alle abgeschlossenen Tage seit der letzten Auswertung nachholen
 function fujiNachholen(){
   if(!S.fuji)fujiStart();
+  // Uebernahme aus v38 (Gipfel nach 2.557 Schritten, Feld 'station'): Schritte bleiben, Punkte neu bestimmt
+  if(S.fuji.punkt===undefined){
+    const o=S.fuji, n=Math.min(FUJI_GIPFEL-1,o.schritte);
+    S.fuji={schritte:n,punkt:fujiIndex(n),gipfel:0,luecke:o.luecke,verlust:o.verlust,bis:o.bis,geuebt:o.geuebt,max:n};
+  }
   const f=S.fuji, gestern=dateOffset(-1);
   while(f.bis<gestern){f.bis=tagPlus(f.bis,1);if(f.bis!==f.geuebt)fujiZurueck(f);}
 }
@@ -1452,22 +1464,26 @@ function fujiZiel(){return Math.max(1,Math.round(Number(S.ziele.fragen))||30);}
 function fujiPruefen(){
   const f=S.fuji, heute=getToday();
   if(!f||f.geuebt===heute||(S.dailyCards||0)<fujiZiel())return[];
-  const station=f.station, oben=f.schritte>=FUJI_GIPFEL;
+  const punkt=f.punkt, vomGipfel=f.schritte>=FUJI_GIPFEL;
   f.geuebt=heute;
   fujiHoch(f);
   const neu=f.schritte>f.max;
   f.max=Math.max(f.max,f.schritte);
-  if(oben)return[];
-  if(f.station===10)return[{emoji:'🗻',head:'Du stehst auf dem Gipfel!',label:'Vom Mönch zum Meister: 3.776 m'}];
-  if(f.station>station)return[{emoji:'🏮',head:'Station '+f.station+' erreicht!',label:FUJI_STATIONEN[f.station].m.toLocaleString('de-DE')+' m, ab jetzt gesichert'}];
+  const hoehe=fujiHoehe(f.schritte).toLocaleString('de-DE')+' m';
+  if(vomGipfel)return[{emoji:'🌊',head:'Ein neuer Aufstieg beginnt!',label:'Dein Mönch startet wieder am Meer'}];
+  if(f.schritte===FUJI_GIPFEL)return[f.gipfel===FUJI_SIEGEL?{emoji:'🗻',head:'Vom Mönch zum Meister!',label:'Alle sieben Gipfelsiegel gesammelt'}
+    :{emoji:'🗻',head:'Du stehst auf dem Gipfel!',label:'Gipfelsiegel '+f.gipfel+(f.gipfel<FUJI_SIEGEL?' von '+FUJI_SIEGEL:'')+' ist deins'}];
+  if(f.punkt>punkt)return[f.punkt===FUJI_BERG?{emoji:'⛩️',head:'Startpunkt erreicht!',label:'Jetzt beginnt der Aufstieg auf den Fuji'}
+    :{emoji:'🏮',head:FUJI_PUNKTE[f.punkt].name+' erreicht!',label:FUJI_PUNKTE[f.punkt].m.toLocaleString('de-DE')+' m, ab jetzt gesichert'}];
   if(neu&&(f.schritte===7||f.schritte===30))return[{emoji:'🗻',head:f.schritte+' Schritte geschafft!',label:'Dein Mönch ist gut unterwegs'}];
-  return[{emoji:'🗻',head:'Ein Schritt höher!',label:'Dein Mönch ist jetzt auf '+Math.round(fujiHoehe(f.schritte)).toLocaleString('de-DE')+' m'}];
+  return[{emoji:'🗻',head:'10 Meter höher!',label:'Dein Mönch ist jetzt auf '+hoehe}];
 }
 
 // Zeichnung: Bildflaeche 343 x 480, Hoehe linear, Stationen abwechselnd links und rechts am Weg.
 // Bergform: flacher Kraterrand, oben steil und nach aussen immer flacher (so erkennt man den Fuji).
-const FUJI_Y=n=>404-(fujiHoehe(n)-FUJI_UNTEN)/(FUJI_OBEN-FUJI_UNTEN)*326;
-const FUJI_X=i=>i===10?171.5:171.5+(i%2?1:-1)*(12+(FUJI_Y(FUJI_STATIONEN[i].schritt)-78)/326*62);
+const FUJI_STATIONEN=FUJI_PUNKTE.slice(FUJI_BERG);      // 0 = Startpunkt, 10 = Gipfel
+const FUJI_Y=m=>404-(m-1450)/2326*326;
+const FUJI_X=i=>i===10?171.5:171.5+(i%2?1:-1)*(12+(FUJI_Y(FUJI_STATIONEN[i].m)-78)/326*62);
 const FUJI_BREITE=y=>32-140*Math.log(1-Math.min(0.985,Math.max(0,y-78)/190));   // halbe Bergbreite auf Hoehe y
 const fjZufall=n=>{const v=Math.sin(n*12.9898)*43758.5453;return v-Math.floor(v);};   // fest je n, damit das Bild nicht flackert
 // Landschaft (aendert sich nie, wird einmal gebaut)
@@ -1478,7 +1494,7 @@ function fujiLandschaft(){
   let li='',re='';
   for(let y=78;y<=214;y+=8){const w=FUJI_BREITE(y);li=`${f(M-w-(z(y)-.5)*2.4)} ${y}L`+li;re+=`L${f(M+w+(z(y+3)-.5)*2.4)} ${y}`;}
   const krater='L145 75.5L151 77L158 74L165 76L171.5 78.5L178 77.5L185 74.5L192 76L198 73.5L203 77';
-  const berg='M-20 480L-20 214L'+li.slice(0,-1)+krater+re+'L363 214L363 480Z';
+  const berg='M-300 480V268Q-130 256 -37 215L'+li.slice(0,-1)+krater+re+'L380 215Q473 256 643 268V480Z';
   // Schneekappe: Zungen laufen faecherfoermig vom Gipfel in die Rinnen
   const zunge=(u,y)=>`${f(M+u*FUJI_BREITE(y))} ${f(y)}`;
   const schnee=(tief,kurz,s0)=>{let d='M120 60H223';const n=30;for(let i=n;i>=0;i--){const u=-1.04+i/n*2.08,lang=i%2===0,mitte=1-Math.abs(u)*.35;
@@ -1508,63 +1524,105 @@ function fujiLandschaft(){
     ${[[128,18],[176,30],[222,14],[262,40],[302,22],[326,60],[204,52],[140,50],[20,92]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i%3?.8:1.3}" fill="#fff" opacity="${i%2?.5:.85}"/>`).join('')}
     <circle cx="292" cy="160" r="92" fill="url(#fjG)"/><circle cx="292" cy="160" r="17" fill="#fff3cf"/>
     ${wolke(44,150,58,.3)}${wolke(318,112,44,.24)}${wolke(20,176,46,.36)}
-    <path d="${berg}" fill="url(#fjB)"/>
-    <g clip-path="url(#fjC)"><path d="M171 70L196 300L343 330V60Z" fill="#141640" opacity=".16"/><g fill="none" stroke-linecap="round">${rinnen}</g>
+    <!--teil--><path d="${berg}" fill="url(#fjB)"/>
+    <g clip-path="url(#fjC)"><path d="M171 70L196 300L660 400V60Z" fill="#141640" opacity=".16"/><g fill="none" stroke-linecap="round">${rinnen}</g>
       <path d="${schnee(118,34,3)}" fill="#cfd0f2" opacity=".55"/><path d="${schnee(92,26,11)}" fill="url(#fjS)"/><g fill="#8f93cf" opacity=".3">${schatten}</g></g>
-    <path d="M203 77${re}" fill="none" stroke="#ffd7a6" stroke-width="1.6" opacity=".75"/>
+    <path d="M203 77${re}" fill="none" stroke="#ffd7a6" stroke-width="1.6" opacity=".75"/><!--teil-->
     ${wald(300,9,'#2b4262',0,.8)}${wald(330,12,'#223a54',31,.85)}${wald(362,14,'#1b3047',57,.9)}${wald(396,16,'#15263b',83,.95)}
     <rect y="206" width="343" height="58" fill="url(#fjN)"/>${wolke(30,238,74,.26)}${wolke(322,250,70,.24)}
     ${wald(432,20,'#10172c',113,1)}<path d="M0 480V464Q80 446 170 460T343 456V480Z" fill="#0b1020"/>
     ${pagode}${wald(474,13,'#080c19',141,1)}
     <g fill="none" stroke="#3a2230" stroke-linecap="round"><path d="M-4 14Q40 20 104 40" stroke-width="3.4"/><path d="M36 20Q52 40 60 58" stroke-width="2"/><path d="M66 27Q88 22 108 14" stroke-width="1.8"/></g>
     ${zweig([[8,12,6.5],[24,22,6],[40,14,6.5],[46,36,5.5],[58,57,6],[62,26,6.5],[78,18,5.5],[84,37,6],[104,41,5.5],[107,14,5.5],[16,30,5],[70,44,4.5],[94,26,4.5]],0)}
-    ${[[130,66,20],[60,104,-30],[96,86,50],[30,128,10],[250,96,-20],[150,452,30],[70,440,-15]].map(([x,y,w])=>`<ellipse cx="${x}" cy="${y}" rx="2.6" ry="1.5" fill="#ffc6d6" opacity=".85" transform="rotate(${w} ${x} ${y})"/>`).join('')}`;
+    ${[[130,66,20],[60,104,-30],[96,86,50],[30,128,10],[250,96,-20],[150,452,30],[70,440,-15]].map(([x,y,w])=>`<ellipse cx="${x}" cy="${y}" rx="2.6" ry="1.5" fill="#ffc6d6" opacity=".85" transform="rotate(${w} ${x} ${y})"/>`).join('')}`.split('<!--teil-->');      // [Himmel, Berg, Vordergrund]
   return _fujiLand;
 }
 function fujiPunkt(n){
-  const i=Math.min(9,fujiStation(n)),a=FUJI_STATIONEN[i],b=FUJI_STATIONEN[i+1],t=(n-a.schritt)/(b.schritt-a.schritt);
-  return{x:FUJI_X(i)+(FUJI_X(i+1)-FUJI_X(i))*t,y:FUJI_Y(n)};
+  const j=fujiIndex(Math.min(n,FUJI_GIPFEL-1))-FUJI_BERG,a=FUJI_STATIONEN[j],b=FUJI_STATIONEN[j+1],t=(n-a.schritt)/(b.schritt-a.schritt);
+  return{x:FUJI_X(j)+(FUJI_X(j+1)-FUJI_X(j))*t,y:FUJI_Y(a.m)+(FUJI_Y(b.m)-FUJI_Y(a.m))*t};
+}
+// Anmarschbild: Kueste, Teehaus, Schrein, Startpunkt; dazwischen je eine geschwungene Kurve (Bezier)
+const ANMARSCH=[{x:92,y:424},{x:226,y:350},{x:120,y:282},{x:206,y:222}];
+const ANMARSCH_KURVE=[[{x:190,y:432},{x:270,y:398}],[{x:180,y:312},{x:52,y:330}],[{x:176,y:246},{x:250,y:262}]];
+function anmarschPunkt(n){
+  const j=Math.min(FUJI_BERG-1,fujiIndex(n)),A=FUJI_PUNKTE[j].schritt,t=(n-A)/(FUJI_PUNKTE[j+1].schritt-A),u=1-t;
+  const p=ANMARSCH[j],q=ANMARSCH[j+1],[c,d]=ANMARSCH_KURVE[j],m=k=>u*u*u*p[k]+3*u*u*t*c[k]+3*u*t*t*d[k]+t*t*t*q[k];
+  return{x:m('x'),y:m('y')};
+}
+let _anmarschLand=null;
+function anmarschLandschaft(){
+  if(_anmarschLand)return _anmarschLand;
+  const [himmel,berg]=fujiLandschaft(), z=fjZufall, f=v=>v.toFixed(1);
+  const huegel=(y,h,l,k,farbe)=>{let d='M-5 480V'+y;for(let x=-5;x<=350;x+=8)d+=`L${x} ${f(y+Math.sin((x+k)/l)*h+Math.sin((x+k)/l*2.3)*h*.35)}`;return `<path d="${d}V480Z" fill="${farbe}"/>`;};
+  const zeder=(x,y,h,farbe)=>`<path d="M${x} ${y-h}L${f(x+h*.2)} ${f(y-h*.55)}H${f(x+h*.11)}L${f(x+h*.27)} ${f(y-h*.22)}H${f(x+h*.13)}L${f(x+h*.32)} ${y}H${f(x-h*.32)}L${f(x-h*.13)} ${f(y-h*.22)}H${f(x-h*.27)}L${f(x-h*.11)} ${f(y-h*.55)}H${f(x-h*.2)}Z" fill="${farbe}"/>`;
+  const reihe=(x0,x1,y,h,farbe,k)=>{let o='';for(let x=x0;x<x1;x+=9+z(x+k)*7)o+=zeder(+f(x),+f(y+Math.sin((x+k)/30)*3),+f(h*(.7+z(x+k+4)*.6)),farbe);return o;};
+  // Teefelder: runde Heckenreihen
+  let tee='';
+  for(let i=0;i<7;i++)tee+=`<path d="M${262+i*3} ${322+i*9}Q${306} ${310+i*9.5} 350 ${318+i*10}" stroke="${i%2?'#3f7a55':'#4f8f60'}" stroke-width="6.5" stroke-linecap="round" fill="none"/><path d="M${264+i*3} ${320+i*9}Q${306} ${308+i*9.5} 350 ${316+i*10}" stroke="#8cc27a" stroke-width="1.2" stroke-linecap="round" fill="none" opacity=".55"/>`;
+  const torii=(x,y,g,rot,dach)=>`<g transform="translate(${x} ${y}) scale(${g})"><path d="M-9 0L-7.6 -20M9 0L7.6 -20" stroke="${rot}" stroke-width="3" fill="none"/><path d="M-11 -15H11" stroke="${rot}" stroke-width="2.4"/><path d="M-15 -24Q0 -20.5 15 -24L14.4 -20.4Q0 -17.4 -14.4 -20.4Z" fill="${dach}"/><path d="M-1.4 -20h2.8v5h-2.8z" fill="${rot}"/></g>`;
+  const haus=`<g transform="translate(268 344)"><path d="M-17 0V-13H17V0Z" fill="#e9cfa2"/><path d="M-17 0V-13H-14V0M-3 0V-13H0V0M14 0V-13H17V0" fill="#6b3f2a"/><path d="M-12 -11H-5V-3H-12ZM3 -11H12V-3H3Z" fill="#ffdf8f"/><path d="M-14 -13H0V-8.5H-14Z" fill="#c8452f"/><path d="M-24 -12Q-14 -17 -10 -27H10Q14 -17 24 -12Z" fill="#7d5a3c"/><path d="M-11 -27H11V-29.5H-11Z" fill="#523622"/><circle cx="21" cy="-6" r="3.2" fill="#ff8a5a"/><path d="M21 -11V-9" stroke="#3a2230"/></g>`;
+  const schrein=`<g transform="translate(66 272)"><path d="M-14 0V-13H14V0Z" fill="#b63e2c"/><path d="M-9 -11H-2V0H-9ZM2 -11H9V0H2Z" fill="#ffd98a"/><path d="M-23 -11Q-12 -15 -8 -26H8Q12 -15 23 -11Q0 -15 -23 -11Z" fill="#33506a"/><path d="M-9 -26L-12 -31M9 -26L12 -31M-9 -26H9" stroke="#e8c87a" stroke-width="1.6"/></g>`;
+  let wellen='';
+  for(let i=0;i<22;i++){const x=z(i+300)*343,y=446+z(i+330)*30;wellen+=`<path d="M${f(x)} ${f(y)}q4 -3 8 0t8 0" stroke="#ffd9c0" stroke-width="1" fill="none" opacity="${f(.25+z(i)*.4)}"/>`;}
+  _anmarschLand=`${himmel}<g transform="translate(65.2 8) scale(.62)">${berg}</g>
+    <rect y="112" width="343" height="80" fill="url(#fjN)"/>
+    ${huegel(176,7,41,10,'#41508a')}${huegel(196,8,33,80,'#37527c')}${reihe(-4,350,212,17,'#2c4a6a',5)}${huegel(212,5,45,30,'#34597a')}
+    ${reihe(4,96,238,24,'#21415a',22)}${reihe(232,346,236,25,'#21415a',61)}${huegel(240,7,52,140,'#33655f')}
+    ${reihe(16,54,274,38,'#1b3f45',90)}${reihe(84,104,262,30,'#1f484b',130)}
+    ${huegel(286,6,47,20,'#3c7560')}${huegel(326,6,61,90,'#4a8561')}<g>${tee}</g>
+    <path d="M-5 480V398Q70 388 150 396T350 402V480Z" fill="#5b9466"/><path d="M-5 480V412Q80 404 180 414T350 420V480Z" fill="#e6c795"/>
+    <path d="M-5 480V440Q60 430 130 440T260 440T350 436V480Z" fill="#fff" opacity=".75"/><path d="M-5 480V444Q60 434 130 444T260 444T350 440V480Z" fill="#3a5f9c"/><path d="M-5 480V462Q80 454 180 462T350 458V480Z" fill="#2c4b86"/>${wellen}
+    <g transform="translate(286 456)"><path d="M-17 0H17L12 7H-12Z" fill="#5a3526"/><path d="M0 -1V-30" stroke="#3a2230" stroke-width="1.6"/><path d="M-12 -27H12Q8 -14 11 -4H-11Q-8 -14 -12 -27Z" fill="#fff4e4"/><path d="M-10 -18H10M-9.5 -11H9.5" stroke="#d9b48c" stroke-width=".8"/></g>
+    ${schrein}${torii(97,281,.8,'#d8482f','#2b2140')}${haus}${torii(236,221,.8,'#9aa0b8','#7d839c')}`;
+  return _anmarschLand;
 }
 const MOENCH=['......HHHH......','....HHhhhhHH....','..HHhhhhhhhhHH..','.HhhhhhhhhhhhhH.','....SSSSSS....G.','....SKSSKS....B.','....SSSSSS....B.','...RRWWWWRR...B.','..RRRRWWRRRR..B.','..RRrRRRRrRRSSB.','..RRrRRRRrRR..B.','..SSrRRRRrSS..B.','....YYYYYY....B.','....RRRRRR....B.','....RRrrRR....B.','...RRRrrRRR...B.','....WW..WW....B.','....KK..KK....B.'];
 const MOENCH_FARBEN={H:'#8a5a24',h:'#d9a650',S:'#f3c795',K:'#1c1420',R:'#e0702c',r:'#a8481a',W:'#f5efe2',Y:'#e8c87a',B:'#7a4b22',G:'#ffe08a'};
 function fujiSvg(){
-  const f=S.fuji, p=fujiPunkt(f.schritte);
-  const weg=(von,bis)=>{const q=[fujiPunkt(von)];FUJI_STATIONEN.forEach((s,i)=>{if(s.schritt>von&&s.schritt<bis)q.push({x:FUJI_X(i),y:FUJI_Y(s.schritt)});});q.push(bis===FUJI_GIPFEL?{x:FUJI_X(10),y:FUJI_Y(bis)}:fujiPunkt(bis));return q.map(o=>o.x.toFixed(1)+','+o.y.toFixed(1)).join(' ');};
-  const stationen=FUJI_STATIONEN.map((s,i)=>{
-    const x=FUJI_X(i),y=FUJI_Y(s.schritt),da=i<=f.station,li=i%2===0&&i!==10;
-    const text=i===10?`<text x="${da?x-28:x}" y="${y-(da?6:15)}" text-anchor="${da?'end':'middle'}" class="fj-t${da?' da':''}">Gipfel · 3.776 m</text>`
-      :`<text x="${li?x-13:x+13}" y="${y+3.5}" text-anchor="${li?'end':'start'}" class="fj-t${da?' da':''}">${i===0?'Start · ':''}${s.m.toLocaleString('de-DE')} m</text>`;
-    return `<circle cx="${x}" cy="${y}" r="8" class="fj-s${da?' da':''}${i===f.station?' jetzt':''}"/><text x="${x}" y="${y+3.4}" text-anchor="middle" class="fj-n${da?' da':''}">${i===0?'⛩':i}</text>${text}`;
-  }).join('');
+  const f=S.fuji, berg=f.schritte>=FUJI_PUNKTE[FUJI_BERG].schritt, p=berg?fujiPunkt(f.schritte):anmarschPunkt(f.schritte);
+  const xy=o=>o.x.toFixed(1)+','+o.y.toFixed(1), von=berg?FUJI_PUNKTE[FUJI_BERG].schritt:0, bis=berg?FUJI_GIPFEL:FUJI_PUNKTE[FUJI_BERG].schritt;
+  // ein Punkt je Schritt, damit der gegangene Weg der Linie genau folgt
+  const weg=(a,b)=>{const q=[];for(let n=a;n<=b;n++)q.push(xy(berg?fujiPunkt(n):anmarschPunkt(n)));return q.join(' ');};
+  const marke=(o,i,x,y,text,anker,tx,ty)=>{const da=i<=f.punkt;
+    return `<circle cx="${x}" cy="${y}" r="8" class="fj-s${da?' da':''}${i===f.punkt?' jetzt':''}"/><text x="${x}" y="${y+3.4}" text-anchor="middle" lang="ja" class="fj-n${da?' da':''}">${o.z}</text><text x="${tx}" y="${ty}" text-anchor="${anker}" class="fj-t${da?' da':''}">${text}</text>`;};
+  const m=v=>v.toLocaleString('de-DE')+' m';
+  const punkte=berg?FUJI_STATIONEN.map((o,j)=>{
+      const x=FUJI_X(j),y=FUJI_Y(o.m),oben=j===10,da=j+FUJI_BERG<=f.punkt,li=j%2===0;
+      return oben?marke(o,j+FUJI_BERG,x,y,'Gipfel · '+m(o.m),da?'end':'middle',da?x-28:x,y-(da?6:15))
+        :marke(o,j+FUJI_BERG,x,y,(j===0?'Start · ':'')+m(o.m),li?'end':'start',li?x-13:x+13,y+3.5);}).join('')
+    :ANMARSCH.map((o,i)=>{const k=FUJI_PUNKTE[i],[anker,dx,dy]=[['middle',0,21],['end',-13,4],['start',13,12],['end',-13,-3]][i];
+      return marke(k,i,o.x,o.y,k.name+' · '+m(k.m),anker,o.x+dx,o.y+dy);}).join('');
   const px=1.9, mx=p.x-8*px, my=p.y-18*px-6;
   let moench='';
   MOENCH.forEach((z,y)=>{[...z].forEach((c,x)=>{if(MOENCH_FARBEN[c])moench+=`<rect x="${(x*px).toFixed(2)}" y="${(y*px).toFixed(2)}" width="${px+0.08}" height="${px+0.08}" fill="${MOENCH_FARBEN[c]}"/>`;});});
-  return `<svg viewBox="0 0 343 480" role="img" aria-label="Mount Fuji, dein Mönch steht auf ${Math.round(fujiHoehe(f.schritte))} Metern">
-    ${fujiLandschaft()}
-    <polyline points="${weg(0,FUJI_GIPFEL)}" class="fj-w grund"/><polyline points="${weg(f.schritte,FUJI_GIPFEL)}" class="fj-w"/>${f.schritte>0?`<polyline points="${weg(0,f.schritte)}" class="fj-w da"/>`:''}
-    ${stationen}
+  return `<svg viewBox="0 0 343 480" role="img" aria-label="${berg?'Aufstieg auf den Mount Fuji':'Weg vom Meer zum Mount Fuji'}, dein Mönch steht auf ${fujiHoehe(f.schritte)} Metern">
+    ${berg?fujiLandschaft().join(''):anmarschLandschaft()}
+    <polyline points="${weg(von,bis)}" class="fj-w grund"/><polyline points="${weg(f.schritte,bis)}" class="fj-w"/>${f.schritte>von?`<polyline points="${weg(von,f.schritte)}" class="fj-w da"/>`:''}
+    ${punkte}
     <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="#ffe08a" stroke="#3a2408" stroke-width="1.4"/>
     <g transform="translate(${mx.toFixed(1)} ${my.toFixed(1)})"><g class="fj-moench" shape-rendering="crispEdges">${moench}</g></g></svg>`;
 }
-const fujiDatum=tage=>{const d=new Date();d.setDate(d.getDate()+tage);return d.toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'});};
 function renderFuji(){
-  const f=S.fuji, zahl=n=>n.toLocaleString('de-DE'), geuebt=f.geuebt===getToday(), ziel=fujiZiel();
+  const f=S.fuji, zahl=n=>n.toLocaleString('de-DE'), geuebt=f.geuebt===getToday(), oben=f.schritte>=FUJI_GIPFEL;
   const h=document.getElementById('fuji-heute');
-  h.className=geuebt?'fertig':'';
-  const rest=ziel-(S.dailyCards||0);
-  h.textContent=f.schritte>=FUJI_GIPFEL?'Du bist oben. Vom Mönch zum Meister!'
-    :geuebt?'✓ Der Schritt für heute ist geschafft'
-    :(f.verlust>0?`${f.luecke===1?'1 Tag Pause':f.luecke+' Tage Pause'}, ${f.verlust===1?'1 Schritt':zahl(f.verlust)+' Schritte'} zurück. `:'')+`Heute noch ${rest===1?'1 Frage':zahl(rest)+' Fragen'} bis zum nächsten Schritt`;
+  h.className=geuebt||oben?'fertig':'';
+  const rest=fujiZiel()-(S.dailyCards||0);
+  h.textContent=oben?'Du stehst auf dem Gipfel! Am nächsten Übungstag beginnt ein neuer Aufstieg'
+    :geuebt?'✓ Deine 10 Meter für heute sind geschafft'
+    :(f.verlust>0?`${f.luecke===1?'1 Tag Pause':zahl(f.luecke)+' Tage Pause'}, ${zahl(f.verlust*10)} m zurück. `:'')+`Heute noch ${rest===1?'1 Frage':zahl(rest)+' Fragen'} bis zu den nächsten 10 Metern`;
   document.getElementById('fuji-bild').innerHTML=fujiSvg();
-  const i=fujiStation(f.schritte), offen=geuebt?0:1, e=document.getElementById('fuji-etappe');
-  if(i<10){
-    const a=FUJI_STATIONEN[i],b=FUJI_STATIONEN[i+1],noch=b.schritt-f.schritte;
-    e.innerHTML=`<div class="fj-zeile"><span>${i===0?'Start':'Station '+i}</span><b>noch ${noch===1?'1 Schritt':zahl(noch)+' Schritte'}</b><span>${i===9?'Gipfel':'Station '+(i+1)}</span></div><div class="fj-balken"><i style="width:${((f.schritte-a.schritt)/(b.schritt-a.schritt)*100).toFixed(1)}%"></i></div>`;
-  }else e.innerHTML='';
+  // Bewusst nur das naechste Ziel, kein Gipfeldatum (Ronny: ein fernes Datum motiviert nicht)
+  const i=fujiIndex(f.schritte), e=document.getElementById('fuji-etappe');
+  if(oben)e.innerHTML='';
+  else{
+    const a=FUJI_PUNKTE[i],b=FUJI_PUNKTE[i+1],noch=b.schritt-f.schritte;
+    e.innerHTML=`<div class="fj-zeile"><span>${a.name}</span><b>noch ${noch===1?'1 Tag':noch+' Tage'}</b><span>${b.name}</span></div><div class="fj-balken"><i style="width:${((f.schritte-a.schritt)/(b.schritt-a.schritt)*100).toFixed(1)}%"></i></div>`;
+  }
   const kachel=(l,w)=>`<div class="stat-box"><div class="stat-box-label">${l}</div><div class="stat-box-value">${w}</div></div>`;
-  const wann=n=>`<span class="fj-datum">${fujiDatum(n-offen)}</span>`;
-  document.getElementById('fuji-zahlen').innerHTML=kachel('🏔️ Höhe',zahl(Math.round(fujiHoehe(f.schritte)))+' m')+kachel('👣 Schritte',zahl(f.schritte)+'<small> / 2.557</small>')
-    +(i<10?kachel(i===9?'🗻 Gipfel frühestens':'🏮 Station '+(i+1)+' frühestens',wann(FUJI_STATIONEN[i+1].schritt-f.schritte)):'')+(i<9?kachel('🗻 Gipfel frühestens',wann(FUJI_GIPFEL-f.schritte)):'');
+  let siegel='';
+  for(let k=1;k<=FUJI_SIEGEL;k++)siegel+=`<span class="fj-siegel${k<=f.gipfel?' da':''}" lang="ja">山</span>`;
+  document.getElementById('fuji-zahlen').innerHTML=kachel('🏔️ Höhe',zahl(fujiHoehe(f.schritte))+' m')+kachel('👣 Schritte',zahl(f.schritte))
+    +`<div class="stat-box fj-breit"><div class="stat-box-label">${f.gipfel>=FUJI_SIEGEL?'Meister vom Fuji · '+f.gipfel+' Gipfel':'Gipfelsiegel · '+f.gipfel+' von '+FUJI_SIEGEL}</div><div class="fj-siegelreihe">${siegel}</div></div>`;
 }
 
 // ── MEISTERSCHAFT (Paket E) ───────────────────────────────────────────────────
@@ -2763,11 +2821,11 @@ function renderFehler(){
 // 13.12.2026: Erklaerungen hinter der 💡 in den Fortschritt-Abschnitten
 const INFO_TEXTE={
   fuji:()=>({titel:'🗻 Der Weg auf den Fuji',text:`
-    <p>Dein Mönch will Meister werden. Der Gipfel ist frühestens nach <b>sieben Jahren</b> zu erreichen, und nur, wenn du dranbleibst.</p>
-    <p><b>Ein Schritt je Tag</b> – sobald du dein Tagesziel bei „Beantwortete Fragen“ geschafft hast (gerade ${fujiZiel()}). Richtig oder falsch ist egal, Normal- oder Profimodus auch.</p>
-    <p><b>Pausen kosten Schritte</b> – der erste ausgelassene Tag einen, der zweite in Folge zwei, der dritte drei und so weiter. Nach einem Übungstag geht es wieder bei eins los.</p>
-    <p><b>Stationen sind sicher</b> – hast du eine erreicht, fällst du nie mehr unter sie zurück.</p>
-    <p>Die Höhen folgen der alten Yoshida-Route ab Umagaeshi, dem Ort, an dem früher die Pferde umkehrten.</p>
+    <p><b>10 Meter je Tag</b> – sobald du dein Tagesziel bei „Beantwortete Fragen“ geschafft hast (gerade ${fujiZiel()}). Richtig oder falsch ist egal, Normal- oder Profimodus auch.</p>
+    <p><b>Erst der Weg zum Berg</b> – dein Mönch startet am Meer. Nach 145 Tagen steht er auf 1.450 m am Startpunkt, dann beginnt der Aufstieg über zehn Stationen bis auf 3.776 m.</p>
+    <p><b>Pausen kosten Höhe</b> – der erste ausgelassene Tag 10 m, der zweite in Folge 20 m, der dritte 30 m und so weiter. Nach einem Übungstag geht es wieder bei 10 m los.</p>
+    <p><b>Rastpunkte sind sicher</b> – Teehaus, Schrein, Startpunkt und jede Station. Hast du einen erreicht, fällst du nicht mehr darunter.</p>
+    <p><b>Gipfelsiegel</b> – jeder Gipfel bringt ein Siegel, danach beginnt ein neuer Aufstieg. Mit sieben Siegeln wird aus dem Mönch ein Meister.</p>
     <button class="ziel-link" onclick="openZiele()">🎯 Tagesziele einstellen</button>`}),
   ziele:()=>({titel:'🎯 Deine Tagesziele',text:`
     <p>Lieber jeden Tag ein kleiner Schritt als gar keiner. Mit den beantworteten Fragen steigt dein Mönch auf den Fuji 🗻</p>

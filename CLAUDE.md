@@ -10,7 +10,7 @@ eigenen Spielstand-Speicher (localStorage-Key `kana_dojo_v4`).
 
 ## IST-Stand (31.12.2026, aktuellste Version live)
 Alle Änderungen sind auf GitHub gepusht und live unter https://darkorgron.github.io/kana-dojo/.
-Aktueller Service-Worker-Cache: `kana-dojo-v38`. Letzte Funktionsänderung: Fuji-Aufstieg, Reset-Knopf im Fortschritt-Tab (31.12.2026).
+Aktueller Service-Worker-Cache: `kana-dojo-v39`. Letzte Funktionsänderung: Fuji-Aufstieg mit 10 m je Lerntag und Anmarsch (31.12.2026).
 Seit 05.12.2026 öffnet die nächste Gruppe auch dann, wenn **weniger als 10 freigeschaltete Einträge noch nicht in Box 5** sind
 (Abschnitt „✅ Zweite Freischalt-Grenze").
 Seit 20.09.2026 zeigt die Zeile über dem Quiz eine **Fortschritts-Pille** (Balken über alle 617 Einträge,
@@ -63,7 +63,10 @@ Abschnitt „✅ Eigene Tagesziele und Box zerstören").
 Ronnys Test zu v37 (31.12.): „fühlt sich wirklich sehr gut an", besonders das mehrfache Raten.
 Ebenfalls am 31.12.2026: **Fuji-Aufstieg** (Cache `kana-dojo-v38`, Abschnitt „✅ Fuji-Aufstieg"), auf Ronnys Wunsch vor Export/Import gezogen.
 
-**Nächster Schritt:** Ronnys Test-Feedback zu v38, dann **Spielstand-Export/Import** (Schritt 1 des Fahrplans im Abschnitt „🏪 Play Store"; jetzt
+Ronnys Test zu v38: Optik gut, aber „2033 erst den Gipfel erreichen … motiviert mich nicht". Deshalb **10 m je Lerntag, Anmarsch zum Startpunkt,
+sieben Gipfelsiegel** (Cache `kana-dojo-v39`).
+
+**Nächster Schritt:** Ronnys Test-Feedback zu v39, dann **Spielstand-Export/Import** (Schritt 1 des Fahrplans im Abschnitt „🏪 Play Store"; jetzt
 wichtiger, weil der Aufstieg über Jahre nur auf dem Handy gespeichert ist), dann die übrigen Schritte des Fahrplans.
 **Freischaltung bestätigt (Ronny, 28.12.2026):** Nach den Änderungen vom 13.12. kommen wieder neue Begriffe dazu, es fühlt sich
 nicht mehr monoton an, „als ob man auf der Stelle treten würde". Schwellen so lassen. Die Kanji-Gruppen hängen hinter den Wortgruppen an der Kette
@@ -282,7 +285,21 @@ Kopfzeile „Heute", Verlauf und „Perfekter Tag" zählen weiter nur gewertete 
 Altspielstand · Grenzen 1 (normal) und 10/20/30 (Profi), Umschalten hin und zurück · Wertung nach Versuch 2 und 3 unverändert · Profimodus inkl. Zeitablauf und letztem Herz ·
 60 gemischte Fragen · Übungsfrage · Reset · kein Querscrollen · keine JS-Fehler (45 Prüfungen).
 
-### ✅ Fuji-Aufstieg (umgesetzt 31.12.2026)
+### ✅ Fuji-Aufstieg, zweite Fassung (umgesetzt 31.12.2026, gültig)
+Cache `kana-dojo-v39`. Backup = Git-Historie (Vorstand `c029130`). ⚠️ Ersetzt Zahlen, Zustand und Stationen der ersten Fassung in den zwei Abschnitten darunter.
+**Regeln (Ronny):** 1 Schritt je geübtem Tag = **10 m**. Zuerst der **Anmarsch** vom Meer (0 m) zum Startpunkt (1.450 m, Tag 145), auch dort Rückfall möglich.
+Übungstag, wachsender Rückfall (1, 2, 3 …) und Unabhängigkeit vom Profimodus wie bisher.
+**Vorschläge Claude, von Ronny bestätigt:** (1) gesicherte Rastpunkte im Anmarsch: Teehaus 400 m (Tag 40, erfunden) und Sengen-Schrein 850 m (Tag 85);
+(2) nach dem Gipfel neuer Aufstieg ab der Küste, jeder Gipfel ein Siegel, sieben Siegel = Meister (2.646 Tage, gut sieben Jahre);
+(3) **kein Gipfeldatum**, nur „noch n Tage" bis zum nächsten Punkt.
+**Punkte (`FUJI_PUNKTE`, Schritt = Höhe/10 aufgerundet):** 0 · 40 · 85 · 145 · 152 · 170 · 184 · 201 · 231 · 239 · 270 · 310 · 358 · Gipfel 378. Alle gesichert.
+**Zustand:** `S.fuji {schritte, punkt, gipfel, luecke, verlust, bis, geuebt, max}`; `punkt` = Index in `FUJI_PUNKTE`. Übernahme aus v38 in `fujiNachholen()`
+(Feld `station` vorhanden, `punkt` fehlt): Schritte bleiben, Punkt wird neu bestimmt.
+**Bilder:** unter Tag 145 `anmarschLandschaft()` (Küste, Teefelder, Schrein, Fuji in der Ferne), danach `fujiLandschaft()`. Beide teilen sich Himmel und Berg.
+**Getestet:** 4.000 Zufallstage über mehrere Aufstiege gegen eine Gegenrechnung · Übernahme aus v38 (auch schon geübt, auch mit Pause) · Bildwechsel
+144/145 · alle Meldungen · 7 Siegel · Pause am Gipfel kostet nichts · Zeitumstellung · Reset · 360 px · keine JS-Fehler (33 Prüfungen, dazu 45 von v37).
+
+### ✅ Fuji-Aufstieg, erste Fassung (31.12.2026, Zahlen überholt, Zeichnung und Technik gelten weiter)
 Cache `kana-dojo-v38`. Backup = Git-Historie (Vorstand `3a10ab5`).
 **Ansicht:** Tab 🗻 neben „Badges" (`#view-fuji`, `renderFuji`, SVG in `fujiSvg`, Mönch als Pixel-Raster `MOENCH`). Der Reset-Knopf ist dafür aus der Leiste
 in den Fortschritt-Tab gewandert (ganz unten, `#reset-btn`, Ronnys Wunsch).
@@ -298,7 +315,7 @@ gewerteten Antwort gilt als geübt. Lerntage davor zählen je 1 Schritt, ihre L�
 Hochrechnung mit und ohne Lücken · Schritt im Profimodus mit eigenem Ziel · höchstens ein Schritt je Tag · 0 Uhr bei offener App · Pause über die
 Zeitumstellung · Regler gestreift · Reset und Abbruch · keine JS-Fehler (27 Prüfungen, dazu die 45 von v37).
 
-### Regeln und Höhen Fuji-Aufstieg (Referenz, entschieden 31.12.2026)
+### Regeln und Höhen Fuji-Aufstieg, erste Fassung (Historie; Schrittzahlen überholt, Höhen und Quellenlage gelten)
 **Idee (Ronny):** Als Mönch auf dem Weg zum Meister den Mount Fuji besteigen, Gipfel frühestens nach sieben Jahren (2.557 Schritte).
 **Regeln:** Tag geübt = Ziel „Fragen" erreicht, egal ob richtig oder falsch → 1 Schritt hoch. **Unabhängig vom Modus (Ronny, 31.12.):**
 maßgeblich ist immer das eigene Ziel `S.ziele.fragen`, nicht die Profi-Untergrenze. Ausgelassen → der Rückfall wächst: 1. Tag 1 Schritt,
