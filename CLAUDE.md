@@ -8,9 +8,9 @@ einzigen Datei `index.html`, kein Build und kein Server nötig.
 Das alte Projekt im übergeordneten Ordner bleibt unberührt; diese App nutzt einen
 eigenen Spielstand-Speicher (localStorage-Key `kana_dojo_v4`).
 
-## IST-Stand (30.12.2026, aktuellste Version live)
+## IST-Stand (31.12.2026, aktuellste Version live)
 Alle Änderungen sind auf GitHub gepusht und live unter https://darkorgron.github.io/kana-dojo/.
-Aktueller Service-Worker-Cache: `kana-dojo-v36`. Letzte Funktionsänderung: Startbildschirm 4 s, Missions-Kreise mit Rahmen (30.12.2026).
+Aktueller Service-Worker-Cache: `kana-dojo-v37`. Letzte Funktionsänderung: eigene Tagesziele, Box zerstören mit drei Versuchen (31.12.2026).
 Seit 05.12.2026 öffnet die nächste Gruppe auch dann, wenn **weniger als 10 freigeschaltete Einträge noch nicht in Box 5** sind
 (Abschnitt „✅ Zweite Freischalt-Grenze").
 Seit 20.09.2026 zeigt die Zeile über dem Quiz eine **Fortschritts-Pille** (Balken über alle 617 Einträge,
@@ -57,8 +57,11 @@ Am 29.12.2026 (Ronnys Idee): **Startbildschirm mit Marke** (Cache `kana-dojo-v35
 Am 30.12.2026 (Ronnys Feedback): Startbildschirm **bei jedem Start 4 s**, Missions-Kreise mit feinem Rahmen und gedämpftem Grün
 (Cache `kana-dojo-v36`).
 
-**Nächster Schritt:** In einem neuen Chat mit **Schritt 1 des Fahrplans** im Abschnitt „🏪 Play Store" beginnen (Spielstand-Export/Import).
-Ronny startet damit in den nächsten Tagen. Feedback zur neuen Startbildschirm-Dauer und zu den Kreisen kann noch kommen.
+Am 31.12.2026 (Ronnys Ideen vor dem Store): **Tagesziel-Fehler behoben, eigene Tagesziele, Box zerstören** (Cache `kana-dojo-v37`,
+Abschnitt „✅ Eigene Tagesziele und Box zerstören").
+
+**Nächster Schritt:** Ronnys Test-Feedback zu v37, dann **Spielstand-Export/Import** (Schritt 1 des Fahrplans im Abschnitt „🏪 Play Store"),
+dann **Fuji-Aufstieg** (Abschnitt „📋 Fuji-Aufstieg"), dann die übrigen Schritte des Fahrplans.
 **Freischaltung bestätigt (Ronny, 28.12.2026):** Nach den Änderungen vom 13.12. kommen wieder neue Begriffe dazu, es fühlt sich
 nicht mehr monoton an, „als ob man auf der Stelle treten würde". Schwellen so lassen. Die Kanji-Gruppen hängen hinter den Wortgruppen an der Kette
 (erste Kanji-Gruppe 数 öffnet nach みちあんない). Paket 6 (Eigenwerbung) ist seit 29.12.2026 als Startbildschirm umgesetzt (passt zum Ziel,
@@ -257,6 +260,36 @@ Kette (10 Antworten, 80 %). Meisterschafts-Abzeichen je neuer Gruppe (`MASTERY_S
 **Tests:** Wortfrage zeigt 4 verschiedene Bedeutungen, genau eine richtig · Leitner-Box der alten
 Wörter unverändert nach Migration · Vorstellungs-Karte + Übungsfrage bei Wörtern · Buttons mit
 langen Bedeutungen brechen sauber um (375 px) · Profimodus 10 s bleibt.
+
+### ✅ Eigene Tagesziele und Box zerstören (umgesetzt 31.12.2026)
+Cache `kana-dojo-v37`. Backup = Git-Historie (Vorstand `dab5b13`).
+**Befund (Ronny):** Zehner-Ziel nach zwei Antworten erreicht. Ursache: Die Tageszähler wurden um 0 Uhr geleert, die laufende Kombo
+`S.combo` aber nicht. Jetzt zählt die Mission über `S.dailyCombo`; die Gesamt-Kombo (Kopfzeile, Abzeichen) läuft weiter.
+`pruefeTageswechsel()` (vor jeder Antwort, beim Zurückholen, alle 30 s) leert die Kreise auch bei offener App um 0 Uhr.
+**Tagesziele:** Kreise antippen oder Knopf im Fortschritt-Tab → Dialog (`openZiele`, nutzt `#info-overlay`). `S.ziele {combo,ok,fragen}`,
+Standard **10 · 20 · 30**, einstellbar ab **1** (Kaizen). Im **Profimodus** („🔥 Profi"; Ronny nennt ihn auch
+„Meistermodus", dasselbe, 31.12.) sind die Standardwerte die Untergrenze, nach oben offen; `S.ziele` bleibt dabei unberührt, nach dem Ausschalten
+(oder dem letzten Herz) gelten wieder die eigenen Werte. Beim Umschalten und Verstellen wird der heutige Stand sofort
+neu abgeglichen, ohne Meldung. Ziel „Fragen" zählt über `S.dailyCards` **jede** Karte (auch falsch und Übungsfragen);
+Kopfzeile „Heute", Verlauf und „Perfekter Tag" zählen weiter nur gewertete Antworten.
+**Box zerstören:** bis zu drei Versuche (`MAX_VERSUCHE`), **nur der erste wird gewertet**. Fehlversuch → Knopf gesperrt, ein Riss mehr, Text „e = え"
+(was man angetippt hat), keine Lösung. Treffer → Box zerspringt. Treffer im 2./3. Versuch → Lösung + „Weiter →". Dritter Fehler → Lösung +
+„Weiter →", Box bleibt ganz. Profimodus unverändert (ein Versuch, Countdown, Herzen). 💡 verrät während der Versuche nichts.
+**Getestet (Browser, 375×812 und 360×640):** alter Fehler nachgestellt und behoben · Tageswechsel 23:58 → 00:01 ohne Antwort ·
+Altspielstand · Grenzen 1 (normal) und 10/20/30 (Profi), Umschalten hin und zurück · Wertung nach Versuch 2 und 3 unverändert · Profimodus inkl. Zeitablauf und letztem Herz ·
+60 gemischte Fragen · Übungsfrage · Reset · kein Querscrollen · keine JS-Fehler (45 Prüfungen).
+
+### 📋 Fuji-Aufstieg (entschieden 31.12.2026, NICHT umgesetzt, erst nach Export/Import)
+**Idee (Ronny):** Als Mönch auf dem Weg zum Meister den Mount Fuji besteigen, Gipfel frühestens nach sieben Jahren (2.557 Schritte).
+**Regeln:** Tag geübt = Ziel „Fragen" erreicht, egal ob richtig oder falsch → 1 Schritt hoch. **Unabhängig vom Modus (Ronny, 31.12.):**
+maßgeblich ist immer das eigene Ziel `S.ziele.fragen`, nicht die Profi-Untergrenze. Ausgelassen → der Rückfall wächst: 1. Tag 1 Schritt,
+2. Tag in Folge 2, 3. Tag 3 … (zusammen 1, 3, 6 …); nach einem Übungstag beginnt er wieder bei 1. **Jede erreichte Station ist gesichert**, tiefer fällt
+man nicht (Ronny, 31.12.). Start-Schritte = aktueller Streak (Vorschlag Claude, kein Widerspruch).
+**Stationen (Yoshida-Route, recherchiert 31.12.2026):** Start Umagaeshi 1.450 m (Vorschlag Claude) · 1: 1.520 · 2: 1.700 · 3: 1.840 · 4: 2.010 ·
+5: 2.305 · 6: 2.390 · 7: 2.700 · 8: 3.100 · 9: 3.580 · 10 = Gipfel 3.776 m. Umrechnung linear über die Höhe → erreicht nach 77, 275, 429, 616, 940,
+1.033, 1.374, 1.814, 2.342, 2.557 Schritten (ca. 0,9 m je Schritt). Quellen weichen leicht ab, bei 7 und 8 ist der Beginn der Station genommen.
+**Sicherung:** Spielstand als Datei, vom Nutzer selbst in seiner Cloud abgelegt, mit Erinnerung alle 30 Tage (Vorschlag Claude). Laut
+Play-Console-Hilfe ist ein vom Nutzer gewählter Upload in die eigene Cloud keine Datenerhebung, solange die App nie auf die Daten zugreift.
 
 ### ✅ Startbildschirm mit Marke (umgesetzt 29.12.2026, ersetzt Paket 6)
 Cache `kana-dojo-v35`, Commit `58463f6`. Backup = Git-Historie (Vorstand `4efb21a`).

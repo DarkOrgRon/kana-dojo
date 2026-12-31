@@ -95,6 +95,26 @@ button{cursor:pointer;font-family:inherit;border:none;background:none;}
 #char-card.correct{border-color:var(--green);box-shadow:0 0 50px rgba(74,222,128,0.35);}
 #char-card.wrong{border-color:var(--danger);box-shadow:0 0 50px rgba(248,113,113,0.35);}
 #char-card{position:relative;}
+/* Box zerstoeren: Risse je Fehlversuch, Splitter beim Treffer */
+#risse{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
+#risse path{fill:none;stroke:rgba(255,244,214,0.75);stroke-width:2.2;stroke-linejoin:round;filter:drop-shadow(0 0 3px rgba(248,113,113,0.8));}
+#char-card.zerstoert{background:none;border-color:transparent;box-shadow:none;transition:none;}
+.splitter-box{position:absolute;inset:-3px;pointer-events:none;}
+.splitter-box div{position:absolute;inset:0;border:3px solid var(--green);border-radius:20px;background:linear-gradient(145deg,#3a2a18,#1a1a30);animation:splitter 0.7s cubic-bezier(.15,.7,.4,1) forwards;}
+@keyframes splitter{0%{transform:none;opacity:1;}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--dr)) scale(0.6);opacity:0;}}
+#feedback-line small{display:block;font-size:12px;font-weight:400;color:var(--muted);margin-top:2px;}
+/* Tagesziele einstellen */
+.ringe{cursor:pointer;}
+.ziel-link{display:block;width:100%;margin-top:14px;padding:11px;border:1px solid var(--border);border-radius:10px;color:var(--gold);font-size:13px;}
+.ziel-zeile{margin:0 0 14px;}
+.ziel-kopf{display:flex;align-items:center;justify-content:space-between;font-size:14px;}
+.ziel-stell{display:flex;align-items:center;gap:6px;}
+.ziel-stell b{min-width:38px;text-align:center;font-size:20px;}
+.ziel-btn{width:40px;height:40px;border:1px solid var(--border);border-radius:50%;color:var(--text);font-size:20px;line-height:1;touch-action:manipulation;}
+.ziel-btn:disabled{opacity:0.25;cursor:default;}
+.ziel-zeile input{width:100%;height:28px;margin:4px 0 0;accent-color:#e8c87a;}
+#info-text #ziel-profi{padding:10px 12px;border:1px solid var(--border);border-radius:12px;color:var(--muted);margin:0;}
+#info-text #ziel-profi.an{border-color:var(--gold);color:var(--text);}
 #char-info{position:absolute;top:6px;right:6px;background:none;border:none;font-size:15px;cursor:pointer;opacity:0.45;padding:4px;line-height:1;}
 #char-info:active{opacity:1;}
 /* Vorstellungs-Karte für neue Zeichen (Anfänger-Lernpfad) */
@@ -180,7 +200,7 @@ button{cursor:pointer;font-family:inherit;border:none;background:none;}
 #char-meta{font-size:10px;color:var(--dim);margin-top:10px;letter-spacing:1px;}
 
 /* Feedback */
-#feedback-line{text-align:center;font-size:22px;font-weight:700;min-height:34px;margin-bottom:10px;transition:opacity 0.2s;}
+#feedback-line{text-align:center;font-size:22px;line-height:1.25;font-weight:700;min-height:46px;margin-bottom:0;transition:opacity 0.2s;}
 
 /* Answers */
 #answers{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
@@ -457,6 +477,7 @@ button{cursor:pointer;font-family:inherit;border:none;background:none;}
       </div>
       <div id="char-card">
         <button id="char-info" title="Zeichen-Info & Merkhilfe" onclick="openIntroForCurrent()">💡</button>
+        <svg id="risse" viewBox="0 0 200 200" aria-hidden="true"></svg>
         <div id="char-display" lang="ja"></div>
         <div id="char-meta"></div>
       </div>
@@ -1286,19 +1307,62 @@ function flipGesamt(){
 // sind entfallen – ihre Rolle übernehmen die Meisterschafts-Abzeichen weiter unten,
 // die schärfer definiert sind (alle Zeichen einer Gruppe in Leitner-Box 5).
 const DAILY_QUESTS=[
-  {id:'dqCombo', label:'Eine 10er-Kombo schaffen', kurz:'10 in Folge', target:10, val:s=>s.dailyBestCombo||0},
-  {id:'dq20ok',  label:'20 richtige Antworten',    kurz:'20 richtige', target:20, val:s=>s.dailyCorrect},
-  {id:'dq30',    label:'30 Fragen beantworten',    kurz:'30 Fragen',   target:30, val:s=>s.dailyTotal},
+  {id:'dqCombo', z:'combo',  std:10, max:50,  name:'Richtige in Folge',   label:n=>n+' richtige in Folge',   kurz:n=>n+' in Folge', val:s=>s.dailyBestCombo||0},
+  {id:'dq20ok',  z:'ok',     std:20, max:100, name:'Richtige Antworten',  label:n=>n+' richtige Antworten',  kurz:n=>n+' richtige', val:s=>s.dailyCorrect||0},
+  {id:'dq30',    z:'fragen', std:30, max:200, name:'Beantwortete Fragen', label:n=>n===1?'1 Frage beantwortet':n+' Fragen beantwortet', kurz:n=>n===1?'1 Frage':n+' Fragen', val:s=>s.dailyCards||0},
 ];
+// Eigene Tagesziele (31.12.2026): S.ziele je Mission, einstellbar ab 1 (Kaizen). Solange der
+// Profimodus laeuft, sind die Standardwerte 10/20/30 die Untergrenze; S.ziele selbst bleibt dabei
+// unberuehrt, nach dem Ausschalten gelten wieder die eigenen Werte. IDs unveraendert (Spielstand).
+// 'fragen' zaehlt ALLE Karten des Tages (S.dailyCards), auch falsche und Uebungsfragen.
+function zielMin(dq){return proMode?dq.std:1;}
+function zielWert(dq){
+  const n=Math.round(Number(S.ziele&&S.ziele[dq.z]));
+  return Math.min(dq.max,Math.max(zielMin(dq),n>0?n:dq.std));
+}
+function setzeZiel(z,n){
+  const dq=DAILY_QUESTS.find(d=>d.z===z);
+  S.ziele[z]=Math.min(dq.max,Math.max(zielMin(dq),Math.round(Number(n))||1));
+  zieleGeaendert();
+}
+function zieleStandard(){
+  DAILY_QUESTS.forEach(dq=>{S.ziele[dq.z]=dq.std;});
+  zieleGeaendert();
+}
+// Heutigen Stand sofort gegen die neuen Ziele abgleichen – ohne Meldung, sonst haeuften sich
+// beim Verstellen die Toasts.
+function zieleGeaendert(){
+  S.dailyClaimed=DAILY_QUESTS.filter(dq=>dq.val(S)>=zielWert(dq)).map(dq=>dq.id);
+  save();
+  zeichneZiele();
+  renderMissionStrip();
+  const mr=document.getElementById('mission-ringe');
+  if(mr)renderRinge(mr);
+}
+function zeichneZiele(){
+  DAILY_QUESTS.forEach(dq=>{
+    const n=zielWert(dq),min=zielMin(dq);
+    const zeile=document.querySelector('.ziel-zeile[data-z="'+dq.z+'"]');
+    if(!zeile)return;
+    zeile.querySelector('b').textContent=n;
+    const reg=zeile.querySelector('input');
+    reg.min=min;reg.value=n;
+    const [minus,plus]=zeile.querySelectorAll('.ziel-btn');
+    minus.disabled=n<=min;plus.disabled=n>=dq.max;
+  });
+  const h=document.getElementById('ziel-profi');
+  if(h)h.classList.toggle('an',proMode);
+}
+function openZiele(){openInfo('ziele');zeichneZiele();}
 
 // Nach jeder Antwort: erfüllte Tagesquests einsammeln (gibt Toast-Einträge zurück)
 function checkMissions(){
   const toasts=[];
   if(!S.dailyClaimed)S.dailyClaimed=[];
   DAILY_QUESTS.forEach(dq=>{
-    if(!S.dailyClaimed.includes(dq.id)&&dq.val(S)>=dq.target){
+    if(!S.dailyClaimed.includes(dq.id)&&dq.val(S)>=zielWert(dq)){
       S.dailyClaimed.push(dq.id);
-      toasts.push({emoji:'🎯',head:'Tagesquest erfüllt!',label:dq.label});
+      toasts.push({emoji:'🎯',head:'Tagesziel erfüllt!',label:dq.label(zielWert(dq))});
     }
   });
   return toasts;
@@ -1672,10 +1736,14 @@ const MILESTONE_CFG={
 
 // ── STATE ─────────────────────────────────────────────────────────────────────
 const SK='kana_dojo_v4';
-function defaultState(){return{total:0,correct:0,streak:0,lastDate:null,combo:0,bestCombo:0,unlocked:['あ行'],gStats:{},cStats:{},badges:[],script:'both',dailyTotal:0,dailyDate:null,dailyCorrect:0,daysLearned:0,character:null,charStats:{},charOk:{},sound:true,history:{},box:{},recent:[],seen:{},myMnemo:{},dailyBestCombo:0,dailyClaimed:[],proDate:null,proHearts:3,proStats:{a:0,c:0},perfectDays:0,perfectEvalDate:null,puzzleShown:0,gRecent:{},fehlerZeit:{}};}
+function defaultState(){return{total:0,correct:0,streak:0,lastDate:null,combo:0,bestCombo:0,unlocked:['あ行'],gStats:{},cStats:{},badges:[],script:'both',dailyTotal:0,dailyDate:null,dailyCorrect:0,daysLearned:0,character:null,charStats:{},charOk:{},sound:true,history:{},box:{},recent:[],seen:{},myMnemo:{},dailyBestCombo:0,dailyCombo:0,dailyCards:0,dailyClaimed:[],ziele:{combo:10,ok:20,fragen:30},proDate:null,proHearts:3,proStats:{a:0,c:0},perfectDays:0,perfectEvalDate:null,puzzleShown:0,gRecent:{},fehlerZeit:{}};}
 
 let S=defaultState();
-(()=>{try{const d=localStorage.getItem(SK);if(d){const parsed=JSON.parse(d);S={...defaultState(),...parsed};}}catch(e){}
+(()=>{try{const d=localStorage.getItem(SK);if(d){const parsed=JSON.parse(d);S={...defaultState(),...parsed};
+    // Migration 31.12.2026: Tageskombo (nur der heutige Teil der laufenden Kombo) und Kartenzaehler
+    if(parsed.dailyCombo===undefined)S.dailyCombo=Math.min(S.combo||0,S.dailyCorrect||0);
+    if(parsed.dailyCards===undefined)S.dailyCards=S.dailyTotal||0;
+    S.ziele={...defaultState().ziele,...(parsed.ziele||{})};}}catch(e){}
   // streak check
   const today=getToday();
   if(S.lastDate&&S.lastDate!==today){
@@ -1683,7 +1751,7 @@ let S=defaultState();
     if(S.lastDate!==yest)S.streak=0;
   }
   // daily counter reset
-  if(S.dailyDate!==today){S.dailyTotal=0;S.dailyCorrect=0;S.dailyDate=today;S.dailyBestCombo=0;S.dailyClaimed=[];}
+  if(S.dailyDate!==today)resetTageszaehler(today);
   // Migration: Lerntage für Bestandsdaten schätzen (mind. so viele wie der Streak)
   if(!S.daysLearned&&S.total>0)S.daysLearned=Math.max(S.streak,1);
   // Migration: heutigen Tag in den Verlauf übernehmen, falls noch nicht erfasst
@@ -1713,6 +1781,28 @@ function getToday(){return fmtLocal(new Date());}
 // Kalender-Arithmetik über setDate(), NICHT über Millisekunden-Addition: eine starre
 // 24-Stunden-Rechnung verschluckt bzw. verdoppelt an den Zeitumstellungstagen einen Tag.
 function dateOffset(o){const d=new Date();d.setDate(d.getDate()+o);return fmtLocal(d);}
+
+// Alle Tageszaehler auf null. S.combo (Gesamt-Kombo) laeuft bewusst weiter – die Tagesmission
+// zaehlt seit 31.12.2026 ueber S.dailyCombo, sonst nimmt man die Kombo vom Vorabend mit
+// (Ronnys Befund: Zehner-Ziel nach zwei Antworten erreicht).
+function resetTageszaehler(today){
+  S.dailyTotal=0;S.dailyCorrect=0;S.dailyBestCombo=0;S.dailyCombo=0;S.dailyCards=0;S.dailyClaimed=[];S.dailyDate=today;
+}
+// Tageswechsel bei offener App (00:00 Uhr Geraetezeit): laeuft vor jeder Antwort, beim Zurueckholen
+// aus dem Hintergrund und alle 30 s, damit die Kreise nicht bis zur ersten Antwort den Vortag zeigen.
+function pruefeTageswechsel(){
+  const today=getToday();
+  if(S.dailyDate===today)return;
+  runPerfectDayCheck();          // erst den abgeschlossenen Vortag auswerten (Reihenfolge ist wichtig!)
+  resetTageszaehler(today);
+  if(S.lastDate&&S.lastDate!==today&&S.lastDate!==dateOffset(-1))S.streak=0;
+  proResetIfNewDay();
+  renderHearts();
+  save();
+  updateHeader();
+  renderMissionStrip();
+  if(document.getElementById('view-progress').style.display==='block')renderProgress();
+}
 
 // ── UNLOCK LOGIC ──────────────────────────────────────────────────────────────
 function computeUnlocks(){
@@ -1879,6 +1969,10 @@ let answering=false;
 // sonst könnte man jede Frage durch Antippen von 💡 entwerten.
 let practiceQ=false;
 let nextTimer=null;
+// Box zerstoeren (31.12.2026): bis zu drei Versuche je Frage, nur der erste wird gewertet.
+// Im Profimodus gibt es wie bisher genau einen Versuch (Countdown + Herzen).
+const MAX_VERSUCHE=3;
+let fehlversuche=0;
 
 // ── PROFIMODUS ────────────────────────────────────────────────────────────────
 // 3 Herzen pro Tag + Countdown pro Frage. Fehler oder Zeitablauf = Herz weg.
@@ -1903,6 +1997,7 @@ function toggleProMode(){
   document.getElementById('pro-toggle').classList.toggle('active',proMode);
   document.getElementById('pro-status').style.display=proMode?'flex':'none';
   renderHearts();
+  zieleGeaendert();
   clearTimeout(nextTimer);
   stopProTimer();
   renderQuestion();
@@ -1934,6 +2029,7 @@ function loseHeart(){
   renderHearts();
   if(S.proHearts<=0){
     proMode=false;
+    zieleGeaendert();   // ab jetzt gelten wieder die eigenen Tagesziele
     stopProTimer();
     document.getElementById('pro-toggle').classList.remove('active');
     document.getElementById('pro-status').style.display='none';
@@ -2003,6 +2099,8 @@ function renderQuestion(){
   document.getElementById('weiter-btn').hidden=true;
   currentQ=pickQ();
   answering=false;
+  fehlversuche=0;
+  zeigeRisse(0);
   if(!currentQ){
     document.getElementById('char-display').textContent='?';
     document.getElementById('char-meta').textContent='Kein Zeichen verfügbar';
@@ -2073,59 +2171,116 @@ function weiterNachFehler(){
   window.scrollTo(0,weiterScrollY);
 }
 
+// Risse in der Box: Stufe 0 = heil, je Fehlversuch ein Riss mehr
+const RISSE=['M62 0 L74 26 L58 44 L80 70 L66 92 M74 26 L98 34 M58 44 L34 50','M200 118 L170 126 L158 108 L132 128 L118 118 M170 126 L164 154 M158 108 L166 88','M0 142 L26 136 L42 154 L66 140 L84 160 L78 200 M42 154 L32 178 M84 160 L112 168 L124 200'];
+function zeigeRisse(n){
+  document.getElementById('risse').innerHTML=RISSE.slice(0,n).map(d=>`<path d="${d}"/>`).join('');
+}
+// Box zerspringt: Splitter fliegen auseinander, das Zeichen steht danach frei da
+const SPLITTER=['0 0,38% 0,28% 30%,0 24%','38% 0,72% 0,60% 26%,28% 30%','72% 0,100% 0,100% 34%,60% 26%','0 24%,28% 30%,22% 62%,0 58%','28% 30%,60% 26%,54% 56%,22% 62%','60% 26%,100% 34%,100% 66%,54% 56%','0 58%,22% 62%,34% 100%,0 100%','22% 62%,54% 56%,68% 100%,34% 100%','54% 56%,100% 66%,100% 100%,68% 100%'];
+function boxZerstoeren(){
+  const card=document.getElementById('char-card');
+  card.classList.add('zerstoert');
+  zeigeRisse(0);
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const h=document.createElement('div');
+  h.className='splitter-box';
+  SPLITTER.forEach((poly,i)=>{
+    const x=(i%3)-1,y=Math.floor(i/3)-1;
+    const d=document.createElement('div');
+    d.style.clipPath='polygon('+poly+')';
+    d.style.setProperty('--dx',(x*70+(Math.random()*40-20))+'px');
+    d.style.setProperty('--dy',(y*60+30+(Math.random()*40-20))+'px');
+    d.style.setProperty('--dr',(Math.random()*140-70)+'deg');
+    h.appendChild(d);
+  });
+  card.appendChild(h);
+  setTimeout(()=>h.remove(),750);
+}
+// Fehlversuch mit Rest: falsche Antwort sperren, Riss zeigen, Frage bleibt offen. Statt der Loesung
+// steht da, was man angetippt hat (bei der Lesungs-Frage nicht, dort ist der Knopf schon die Lesung).
+function nochmalVersuchen(pick,btn){
+  btn.disabled=true;btn.classList.add('wrong');
+  zeigeRisse(fehlversuche);
+  const rest=MAX_VERSUCHE-fehlversuche;
+  const fl=document.getElementById('feedback-line');
+  fl.innerHTML='';
+  fl.append('✗ '+(currentQ.modus==='lesung'?'Leider nicht':antwortText(pick)+' = '+pick.char));
+  const klein=document.createElement('small');
+  klein.textContent='Noch '+(rest===1?'1 Versuch':rest+' Versuche')+(practiceQ&&fehlversuche===1?' · Übungsfrage':'');
+  fl.appendChild(klein);
+  fl.style.color='var(--danger)';
+  answering=false;
+}
+
 function handleAnswer(pick,btn){
   if(answering)return;
+  pruefeTageswechsel();
   answering=true;
   clearTimeout(nextTimer);
   stopProTimer();
+  const ersterVersuch=fehlversuche===0;
 
   // pick=null bedeutet: Profimodus-Countdown abgelaufen (zählt wie ein Fehler)
   const isOk=!!pick&&pick.char===currentQ.q.char;
   const card=document.getElementById('char-card');
   card.style.animation='none';
   card.classList.add(isOk?'correct':'wrong');
-  if(!isOk)card.style.animation='shake 0.4s ease';
+  if(!isOk){
+    fehlversuche++;
+    void card.offsetWidth;       // Animation auch beim zweiten Fehlversuch neu starten
+    card.style.animation='shake 0.4s ease';
+  }
+  const weiterRaten=!isOk&&!proMode&&fehlversuche<MAX_VERSUCHE;   // proMode VOR loseHeart() lesen
+  if(isOk)boxZerstoeren();else if(!proMode)zeigeRisse(fehlversuche);
 
   // Color all buttons
   const btns=document.querySelectorAll('.ans-btn');
-  btns.forEach(b=>{
+  if(!weiterRaten)btns.forEach(b=>{
     b.disabled=true;
     if(b.textContent===antwortText(currentQ.q)){b.classList.add('correct');}
-    else if(b===btn){b.classList.add('wrong');}
+    else if(b===btn||b.classList.contains('wrong')){b.classList.add('wrong');}
     else{b.classList.add('faded');}
   });
 
   const fl=document.getElementById('feedback-line');
   // Bei Woertern die Lesung mitgeben – so uebt man Bedeutung UND Aussprache
-  if(isOk){fl.textContent='✓ Richtig!'+(istKanji(currentQ.q)?' – '+currentQ.q.reading+' · '+currentQ.q.de:istWort(currentQ.q)?' – '+currentQ.q.romaji:'');fl.style.color='var(--green)';spawnParticles(10);}
+  if(weiterRaten)nochmalVersuchen(pick,btn);
+  else if(isOk&&!ersterVersuch){fl.textContent='✓ '+loesungText(currentQ.q);fl.style.color='var(--green)';spawnParticles(6);}
+  else if(isOk){fl.textContent='✓ Richtig!'+(istKanji(currentQ.q)?' – '+currentQ.q.reading+' · '+currentQ.q.de:istWort(currentQ.q)?' – '+currentQ.q.romaji:'');fl.style.color='var(--green)';spawnParticles(10);}
   else{fl.textContent=(pick?'✗ ':'⏰ Zeit abgelaufen! → ')+loesungText(currentQ.q);fl.style.color='var(--danger)';}
 
   // Charakter-Animation + Sound
   if(isOk){heroAttack();snd('ok');}else{heroHurt();snd('wrong');}
 
+  // Zweiter und dritter Versuch: reine Lernhilfe, gewertet ist die Frage schon. Nach der Aufloesung
+  // immer per "Weiter →", damit Zeit zum Einpraegen bleibt.
+  if(!ersterVersuch){
+    if(!weiterRaten)nachAntwortWeiter(false);
+    return;
+  }
+  S.dailyCards=(S.dailyCards||0)+1;   // jede Karte zaehlt fuer das Tagesziel "Fragen"
+
   // ── ÜBUNGSFRAGE (direkt nach der Vorstellungs-Karte) ────────────────────────
   // Die Lösung stand gerade auf der Karte – diese Antwort wird deshalb NICHT gewertet.
-  // Fortgeschrieben wird nur der Lernstand (Leitner-Box), nichts Spielerisches:
+  // Fortgeschrieben werden nur der Lernstand (Leitner-Box) und das Tagesziel "Fragen", sonst nichts:
   // keine Zähler, keine Kombo, keine Serien, kein Verlauf, keine Trefferquote,
   // keine Freischaltung, keine Badges/Missionen, kein Herzverlust.
   if(practiceQ){
     const pq=currentQ.q;
     if(!S.box)S.box={};
     S.box[pq.char]=isOk?Math.min(5,(S.box[pq.char]||0)+1):1;
-    fl.textContent+=' (Übungsfrage – zählt nicht)';
+    if(!weiterRaten)fl.textContent+=' (Übungsfrage)';
+    const pt=checkMissions();
+    if(pt.length){spawnParticles(20);showBadgeToast(pt);}
+    renderMissionStrip();
     save();
-    nachAntwortWeiter(isOk);
+    if(!weiterRaten)nachAntwortWeiter(isOk);
     return;
   }
 
   // Update state
   const today=getToday();
-  if(S.dailyDate!==today){
-    // Tageswechsel mitten im Betrieb: erst den abgeschlossenen Vortag auswerten,
-    // dann die Tageszähler zurücksetzen (Reihenfolge ist wichtig!)
-    runPerfectDayCheck();
-    S.dailyTotal=0;S.dailyCorrect=0;S.dailyDate=today;S.dailyBestCombo=0;S.dailyClaimed=[];
-  }
   // Verlauf pro Tag erfassen (max. 60 Tage aufbewahren)
   if(!S.history)S.history={};
   const hd=S.history[today]||(S.history[today]={a:0,c:0});
@@ -2156,8 +2311,8 @@ function handleAnswer(pick,btn){
       }
     }
   }
-  if(isOk){S.correct++;S.dailyCorrect++;S.combo++;if(S.combo>S.bestCombo)S.bestCombo=S.combo;if(COMBO_MILESTONES.includes(S.combo))triggerComboMilestone(S.combo);}
-  else{S.combo=0;}
+  if(isOk){S.correct++;S.dailyCorrect++;S.combo++;S.dailyCombo=(S.dailyCombo||0)+1;if(S.combo>S.bestCombo)S.bestCombo=S.combo;if(COMBO_MILESTONES.includes(S.combo))triggerComboMilestone(S.combo);}
+  else{S.combo=0;S.dailyCombo=0;}
 
   const q=currentQ.q;
   const cs=S.cStats[q.char]||(S.cStats[q.char]={a:0,c:0});
@@ -2177,7 +2332,7 @@ function handleAnswer(pick,btn){
   if(S.recent.length>500)S.recent.splice(0,S.recent.length-500);
 
   // Tages-Bestkombo fortschreiben (Basis der Tagesquest)
-  if(S.combo>(S.dailyBestCombo||0))S.dailyBestCombo=S.combo;
+  if(S.dailyCombo>(S.dailyBestCombo||0))S.dailyBestCombo=S.dailyCombo;
 
   // Profimodus: Statistik fortschreiben, bei Fehler/Timeout ein Herz abziehen
   if(proMode){
@@ -2201,8 +2356,8 @@ function handleAnswer(pick,btn){
   save();
   updateHeader();
 
-  // Naechste Frage: richtig automatisch, falsch per "Weiter →"
-  nachAntwortWeiter(isOk);
+  // Naechste Frage: richtig automatisch, falsch per "Weiter →" (erst wenn aufgeloest ist)
+  if(!weiterRaten)nachAntwortWeiter(isOk);
 }
 
 function getComboColor(c){
@@ -2326,20 +2481,22 @@ function renderProgress(){
 // Auflade-Animation nicht (neu eingesetzte Elemente haben keinen Vorher-Zustand).
 function renderRinge(el){
   if(!el.querySelector('.ringe')){
-    el.innerHTML='<div class="ringe">'+DAILY_QUESTS.map(dq=>`<div class="ring" data-id="${dq.id}" role="img">
+    el.innerHTML='<div class="ringe" onclick="openZiele()" title="Antippen: Tagesziele einstellen">'+DAILY_QUESTS.map(dq=>`<div class="ring" data-id="${dq.id}" role="img">
       <svg viewBox="0 0 72 72" aria-hidden="true"><circle class="ring-rahmen" cx="36" cy="36" r="35"/><circle class="ring-spur" cx="36" cy="36" r="28.5"/><circle class="ring-voll" cx="36" cy="36" r="28.5"/><circle class="ring-stand" cx="36" cy="36" r="28.5" pathLength="100"/><text class="ring-zahl" x="36" y="43"></text><path class="ring-haken" pathLength="100" d="M24 37 L32.5 45.5 L48 28.5"/></svg>
-      <div class="ring-label">${dq.kurz}</div></div>`).join('')+'</div>';
+      <div class="ring-label"></div></div>`).join('')+'</div>';
     void el.offsetWidth;
   }
   DAILY_QUESTS.forEach(dq=>{
     const done=(S.dailyClaimed||[]).includes(dq.id);
-    const cur=done?dq.target:Math.min(dq.val(S),dq.target);
+    const ziel=zielWert(dq);
+    const cur=done?ziel:Math.min(dq.val(S),ziel);
     const ring=el.querySelector('[data-id="'+dq.id+'"]');
     ring.classList.toggle('fertig',done);
     ring.classList.toggle('leer',cur===0);
-    ring.querySelector('.ring-stand').style.strokeDashoffset=100-cur/dq.target*100;
+    ring.querySelector('.ring-stand').style.strokeDashoffset=100-cur/ziel*100;
+    ring.querySelector('.ring-label').textContent=dq.kurz(ziel);
     ring.querySelector('.ring-zahl').textContent=cur;
-    ring.setAttribute('aria-label',dq.label+': '+(done?'erfüllt':cur+' von '+dq.target));
+    ring.setAttribute('aria-label',dq.label(ziel)+': '+(done?'erfüllt':cur+' von '+ziel));
   });
 }
 function renderMissionStrip(){
@@ -2403,9 +2560,16 @@ function renderFehler(){
 // den Abzeichen (alle Zeichen einer Gruppe in Leitner-Box 5).
 // 13.12.2026: Erklaerungen hinter der 💡 in den Fortschritt-Abschnitten
 const INFO_TEXTE={
+  ziele:()=>({titel:'🎯 Deine Tagesziele',text:`
+    <p>Lieber jeden Tag ein kleiner Schritt als gar keiner. Stell ein, was für dich passt.</p>
+    ${DAILY_QUESTS.map(dq=>`<div class="ziel-zeile" data-z="${dq.z}"><div class="ziel-kopf"><span>${dq.name}</span>
+      <span class="ziel-stell"><button class="ziel-btn" onclick="setzeZiel('${dq.z}',zielWert(DAILY_QUESTS.find(d=>d.z==='${dq.z}'))-1)" aria-label="${dq.name}: weniger">−</button><b></b><button class="ziel-btn" onclick="setzeZiel('${dq.z}',zielWert(DAILY_QUESTS.find(d=>d.z==='${dq.z}'))+1)" aria-label="${dq.name}: mehr">+</button></span></div>
+      <input type="range" max="${dq.max}" step="1" oninput="setzeZiel('${dq.z}',this.value)" aria-label="${dq.name}"></div>`).join('')}
+    <p id="ziel-profi">🔥 Im <b>Profimodus</b> gelten mindestens 10 · 20 · 30, nach oben offen. Danach zählen wieder deine eigenen Ziele.</p>
+    <button class="ziel-link" onclick="zieleStandard()">Zurück auf 10 · 20 · 30</button>`}),
   missionen:()=>({titel:'🎯 Missionen',text:`
-    <p><b>Tagesquests</b> – drei Aufgaben, jeden Tag neu um 00:00 Uhr (Gerätezeit). Ist eine erfüllt, erscheint eine Meldung und sie wird abgehakt.</p>
-    <p>Es zählen nur <b>gewertete</b> Antworten. Die Übungsfrage direkt nach der Vorstellung eines neuen Begriffs zählt nicht mit.</p>
+    <p><b>Tagesziele</b> – drei Aufgaben, jeden Tag neu um 00:00 Uhr (Gerätezeit). Wie hoch sie sind, bestimmst du selbst: einfach die Kreise antippen.</p>
+    <p>Bei <b>Fragen</b> zählt jede Karte, egal ob richtig oder falsch. Bei den anderen beiden zählt nur der erste Versuch, und die Übungsfrage direkt nach der Vorstellung eines neuen Begriffs zählt dort nicht mit.</p>
     <p><b>Meisterschaft</b> – eine Gruppe ist gemeistert, wenn <b>alle</b> ihre Einträge in Leitner-Box 5 liegen. Dafür gibt es je Gruppe ein Abzeichen.</p>`}),
   fehler:()=>({titel:'📖 Meine Fehler',text:`
     <p>Hier stehen die Begriffe, die du in den letzten ${FEHLER_TAGE} Tagen falsch hattest – die neuesten zuerst. „n× falsch" zählt alle Fehler seit Beginn.</p>
@@ -2434,7 +2598,7 @@ function closeInfo(){document.getElementById('info-overlay').classList.remove('o
 function renderMissions(){
   const el=document.getElementById('mission-list');
   if(!el)return;
-  if(!el.querySelector('.ringe'))el.innerHTML='<div id="mission-ringe"></div><div id="mission-meister" style="font-size:12px;color:var(--muted);margin-top:14px;"></div>';
+  if(!el.querySelector('.ringe'))el.innerHTML='<div id="mission-ringe"></div><button class="ziel-link" onclick="openZiele()">🎯 Tagesziele einstellen</button><div id="mission-meister" style="font-size:12px;color:var(--muted);margin-top:14px;"></div>';
   renderRinge(document.getElementById('mission-ringe'));
   const mengen=masterySets();
   const geschafft=BADGES.filter(x=>mengen[x.id]&&S.badges.includes(x.id)).length;
@@ -2835,7 +2999,7 @@ function chooseChar(id){
 function resetAll(){
   if(!confirm('Wirklich alles zurücksetzen?\n\nFortschritt, Badges und alle Statistiken werden gelöscht.\nDies kann nicht rückgängig gemacht werden!'))return;
   S=defaultState();
-  S.dailyDate=getToday();
+  resetTageszaehler(getToday());
   save();
   switchView('quiz');
   updateHeader();
@@ -2855,6 +3019,8 @@ updateSoundBtn();
 renderHero();
 renderQuestion();
 if(!S.character)openCharSelect();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)pruefeTageswechsel();});
+setInterval(pruefeTageswechsel,30000);
 </script>
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}</script>
 </body>
