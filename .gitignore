@@ -9,3 +9,6 @@ sprites-quelle/*.png
 # Zwischenausgabe des Abzeichen-Generators (tools/badges_bauen.py schreibt sie bei jedem Lauf neu,
 # der Inhalt wird von Hand in index.html uebernommen) – nicht versionieren.
 tools/badges_neu.js
+
+# Python-Zwischenstände
+__pycache__/
