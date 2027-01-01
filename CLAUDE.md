@@ -9,12 +9,12 @@ Das alte Projekt im übergeordneten Ordner bleibt unberührt; diese App nutzt ei
 eigenen Spielstand-Speicher (localStorage-Key `kana_dojo_v4`).
 
 ## IST-Stand (01.01.2027)
-Live unter https://darkorgron.github.io/kana-dojo/, Cache **`kana-dojo-v41`**. Letzte Änderung: Schriften in der App, Start bei schlechtem Netz nach höchstens 2,5 s (01.01.2027).
+Live unter https://darkorgron.github.io/kana-dojo/, Cache **`kana-dojo-v42`**. Letzte Änderung: Fußzeile im Fortschritt mit Datenschutz, Impressum und Link zu inspired-by-japan.com (01.01.2027).
 **Der Verlauf steht in `CHANGELOG.md`** (Berichte, Gründe, Messwerte je Funktion). Nicht komplett lesen, sondern gezielt nach der Überschrift suchen.
 
 ## ⏭️ Nächster Schritt
-1. Ronny testet v41 auf dem Handy (Schriftbild, Start im Flugmodus).
-2. Dann **Schritt 3** (Datenschutzseite + Impressum) und die weiteren Schritte bis 13 der Reihe nach, jeweils einzeln erklären und Ronny testen lassen.
+1. Ronny testet die drei Links der Fußzeile auf dem Handy (v42).
+2. Dann **Schritt 4** (Maskable-Icon) und die weiteren Schritte bis 13 der Reihe nach, jeweils einzeln erklären und Ronny testen lassen.
 3. Nach dem Launch: Gott-Level, Battle-Modus, Kanji-Ausbau Richtung 500. Gestrichen: Tastatur-Eingabe, neue Effekt-Sprites.
 
 ## Was heute gilt (Regeln der App)
@@ -62,7 +62,7 @@ einem Tag bestätigt, Telefonnummer, Händlerstatus und Website bestätigt. „A
 aktiviert. ⚠️ Der Spielstand hängt an der Domain: erst umziehen, wenn Ronnys Sicherung vorliegt.
 **Leitlinien (Ronny, 29.12.2026):** kostenlos, keine Einnahmen, möglichst keine Datenerhebung. Das Fernziel „Registrierung über Shopify"
 widerspricht dem und ist nach dem Launch neu zu entscheiden (Vorschlag Claude: Rabattcode ohne Anmeldung als Belohnung).
-**App-Vorbereitung:** Spielstand-Export/Import ✅ (v40) · Schriften lokal und Netz-Zeitgrenze ✅ (v41) · offen: eigenes Maskable-Icon · Datenschutzseite · `assetlinks.json`, Bubblewrap/TWA · Store-Texte und Screenshots.
+**App-Vorbereitung:** Spielstand-Export/Import ✅ (v40) · Schriften lokal und Netz-Zeitgrenze ✅ (v41) · Datenschutz und Impressum ✅ (v42) · offen: eigenes Maskable-Icon · `assetlinks.json`, Bubblewrap/TWA · Store-Texte und Screenshots.
 
 ### Fahrplan bis zur Veröffentlichung (Stand 30.12.2026, für den nächsten Chat)
 Ronny veröffentlicht zum ersten Mal eine App: jeden Schritt in einfachen Worten erklären, einzeln durchgehen, nichts voraussetzen.
@@ -70,10 +70,10 @@ Anforderungen am 30.12.2026 in der Play-Console-Hilfe nachgeschlagen; Einordnung
 | # | Schritt | Wer | Fertig, wenn |
 |---|---|---|---|
 | 1 | ✅ Spielstand-Export/Import (v40). Ronny 01.01.2027: Sichern klappt, Datei liegt in Google Drive. Das Wiederherstellen hat er noch nicht ausdrücklich bestätigt, **vor Schritt 5 kurz testen lassen** | Claude baut, Ronny sichert seinen Stand | Sicherung liegt vor und lässt sich einlesen |
-| 2 | ✅ gebaut (v41, 01.01.2027), Handy-Test durch Ronny offen. Schriften lokal, Netzwerk-Timeout im Service Worker | Claude | kein Aufruf an Google Fonts mehr, Start ohne Netz unter 3 s |
-| 3 | Datenschutzseite + Impressum, in der App verlinkt | Claude entwirft, Ronny gibt frei (ggf. rechtlich prüfen lassen) | öffentliche Adresse erreichbar |
+| 2 | ✅ v41, von Ronny am 01.01.2027 im Flugmodus geprüft. Schriften lokal, Netzwerk-Timeout im Service Worker | Claude | kein Aufruf an Google Fonts mehr, Start ohne Netz unter 3 s |
+| 3 | ✅ v42. Datenschutz: Shopify-Seite `inspired-by-japan.com/pages/kana-dojo-datenschutz` (Adresse für die Play Console), Impressum: das des Shops. Bei neuen Funktionen, Umzug des Hostings oder Registrierung den Text anpassen. Von ChatGPT und Gemini gegengeprüft, anwaltliche Prüfung offen | Claude entwirft, Ronny gibt frei (ggf. rechtlich prüfen lassen) | öffentliche Adresse erreichbar |
 | 4 | Maskable-Icon | Claude | Icon wird auf Android nicht beschnitten |
-| 5 | Umzug auf `kana.inspired-by-japan.com` (CNAME-Datei, HTTPS) – **erst nach 1** | Claude, Ronnys Okay | App läuft dort, Ronnys Stand eingelesen |
+| 5 | Umzug auf `kana.inspired-by-japan.com` (CNAME-Datei, HTTPS) – **erst nach 1**. Vorschlag Claude (Ronny hat noch nicht entschieden): dabei in eine GitHub-Organisation der iBj im Tarif „Team" wechseln, Repo privat. Grund: GitHub bietet den Vertrag zur Datenverarbeitung (DPA) erst ab „Team", im Gratis-Tarif fehlt er. Vorher prüfen, ob er GitHub Pages abdeckt. Danach Abschnitt 4 der Datenschutzseite anpassen | Claude, Ronnys Okay | App läuft dort, Ronnys Stand eingelesen |
 | 6 | ✅ Paketname `com.inspiredbyjapan.kanadojo` (Ronny, 01.01.2027) | Ronny | erledigt |
 | 7 | Android-App bauen: TWA per Bubblewrap, Ziel Android 16 / API 36, Format AAB | Claude | Datei gebaut |
 | 8 | App in der Play Console anlegen, Play App Signing akzeptieren | gemeinsam, Bedingungen akzeptiert Ronny | App-Eintrag vorhanden |
@@ -93,6 +93,9 @@ Hinweise:
 
 **Entschieden (Ronny, 01.01.2027):** Paketname `com.inspiredbyjapan.kanadojo`, nach der Veröffentlichung nicht mehr änderbar. Ronny folgt bei
 technischen Fragen zum Store Claudes Empfehlung, weil er es zum ersten Mal macht: Empfehlung nennen und begründen statt offen fragen.
+
+**Shopify statt GitHub (geprüft 01.01.2027):** geht nicht. Shopify nimmt keine HTML-Dateien an, und ein Service Worker (offline üben) lässt sich im Shop nicht
+für die App einrichten. Auch Shopify sähe die IP-Adresse.
 
 **Für Schritt 4:** `manifest.json` nutzt dieselben Icons für `any maskable`, für Android ein eigenes Icon mit Rand anlegen.
 

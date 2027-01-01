@@ -2,7 +2,7 @@
 // Strategie: HTML zuerst frisch aus dem Netz laden (Updates sofort sichtbar). Kommt binnen
 // WARTEZEIT nichts Brauchbares, startet die gespeicherte Fassung; die neue wird im Hintergrund
 // abgelegt und erscheint beim nächsten Start. Übrige Dateien Cache-First.
-const CACHE = 'kana-dojo-v41';
+const CACHE = 'kana-dojo-v42';
 const WARTEZEIT = 2500; // Millisekunden
 const CORE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './puzzle.jpg',
   './fonts/noto-serif-jp.woff2', './fonts/zen-antique-soft.woff2',

@@ -5,6 +5,16 @@ Archiv aller Umsetzungsberichte, Spezifikationen, Messungen und Tests. Am 01.01.
 Diese Datei nur öffnen, wenn das Warum oder die Details einer Funktion gebraucht werden, dann gezielt nach der Überschrift suchen.
 Neue Berichte kommen nach oben, direkt unter diesen Absatz.
 
+## Datenschutz, Impressum und Website-Link (01.01.2027, Cache v42)
+Schritt 3 des Play-Store-Fahrplans. Ronny: Die Seiten sollen auf inspired-by-japan.com liegen, damit die App zugleich Besucher dorthin bringt.
+- **Fußzeile** am Ende des Fortschritt-Tabs (nicht im Quiz, Ronny 01.01.2027): „Eine App von inspired by Japan" (Startseite, mit `utm_source=kana-dojo`), Datenschutz, Impressum. Öffnet im neuen Tab.
+- **Datenschutz:** eigene Shopify-Seite nur für die App, weil die Datenschutzerklärung des Shops die App nicht nennt und dort Dinge stehen, die für
+  die App nicht gelten (Cookies, Werbung, Bestellungen). **Impressum:** das vorhandene des Shops.
+- **Gegenprüfung:** ChatGPT und Gemini haben den Text in mehreren Runden geprüft und am Ende beide freigegeben (Speicherdauer, Play-Bewertungen, E-Mail-Dienst,
+  Standardvertragsklauseln ergänzt). Beide sehen als Risiko außerhalb des Textes den fehlenden Vertrag zur Datenverarbeitung mit GitHub.
+- **Nebenbefund:** Erfolgsmeldungen fingen Tipps auf darunter liegende Antworten ab (360 × 640). Tipps gehen jetzt hindurch.
+- **Test:** `tools/tests/test_fuss.py`.
+
 ## Schriften in der App, schneller Start bei schlechtem Netz (01.01.2027, Cache v41)
 Schritt 2 des Play-Store-Fahrplans.
 - **Schriften:** Noto Serif JP (400 bis 700) und Zen Antique Soft liegen als `woff2` in `fonts/` (223 + 113 KB statt 20 MB Original), samt Lizenztexten.

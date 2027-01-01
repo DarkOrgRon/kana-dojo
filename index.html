@@ -108,6 +108,10 @@ button{cursor:pointer;font-family:inherit;border:none;background:none;}
 @keyframes splitter{0%{transform:none;opacity:1;}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--dr)) scale(0.6);opacity:0;}}
 #feedback-line small{display:block;font-size:12px;font-weight:400;color:var(--muted);margin-top:2px;}
 /* Spielstand sichern */
+#fuss{margin-top:36px;padding:14px 0 6px;border-top:1px solid var(--border);text-align:center;font-size:13px;}
+#fuss a{display:inline-block;padding:10px 12px;color:#a89a88;text-decoration:none;}
+#fuss b{color:var(--gold);font-weight:600;}
+#fuss div a{text-decoration:underline;text-underline-offset:3px;}
 #sicherung{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 12px;}
 .si-stand{font-size:13px;color:var(--text);margin-bottom:12px;}
 .si-stand.offen{color:var(--gold);}
@@ -303,7 +307,7 @@ button{cursor:pointer;font-family:inherit;border:none;background:none;}
 .badge-unlocked{color:var(--green);font-size:10px;margin-top:2px;}
 
 /* Badge notification */
-#badge-notify{position:fixed;top:80px;left:50%;transform:translateX(-50%);z-index:10000;display:none;flex-direction:column;gap:8px;align-items:center;}
+#badge-notify{pointer-events:none;position:fixed;top:80px;left:50%;transform:translateX(-50%);z-index:10000;display:none;flex-direction:column;gap:8px;align-items:center;}
 .badge-toast{background:linear-gradient(135deg,#2a1a00,#3d2800);border:2px solid var(--gold);border-radius:14px;padding:12px 22px;display:flex;align-items:center;gap:12px;box-shadow:0 0 30px rgba(232,200,122,0.4);animation:badgePop 0.5s ease forwards;}
 
 /* View heading */
@@ -569,6 +573,11 @@ button{cursor:pointer;font-family:inherit;border:none;background:none;}
     <h3 class="sec-h" style="margin-top:28px">💾 Spielstand sichern<button class="info-lampe" onclick="openInfo('sichern')" aria-label="Erklärung Sicherung" title="Erklärung">💡</button></h3>
     <div id="sicherung"></div>
     <button id="reset-btn" onclick="resetAll()">↺ Gesamten Fortschritt zurücksetzen</button>
+    <!-- Pflichtangaben: nur im Fortschritt, damit das Quiz ruhig bleibt (Ronny, 01.01.2027). Play Store verlangt den Datenschutz-Link in der App -->
+    <footer id="fuss">
+      <a href="https://inspired-by-japan.com/?utm_source=kana-dojo&amp;utm_medium=app" target="_blank" rel="noopener">Eine App von <b>inspired by Japan</b></a>
+      <div><a href="https://inspired-by-japan.com/pages/kana-dojo-datenschutz" target="_blank" rel="noopener">Datenschutz</a><a href="https://inspired-by-japan.com/policies/legal-notice" target="_blank" rel="noopener">Impressum</a></div>
+    </footer>
   </div>
 
   <!-- Badges View -->
