@@ -5,6 +5,11 @@ Archiv aller Umsetzungsberichte, Spezifikationen, Messungen und Tests. Am 01.01.
 Diese Datei nur öffnen, wenn das Warum oder die Details einer Funktion gebraucht werden, dann gezielt nach der Überschrift suchen.
 Neue Berichte kommen nach oben, direkt unter diesen Absatz.
 
+## Neues App-Symbol (01.01.2027, Cache v43)
+Schritt 4 des Play-Store-Fahrplans. Android schneidet Symbole rund zu, der goldene Rahmen des alten Symbols wurde dabei abgeschnitten.
+Ronny hat aus drei Fassungen das Pinselzeichen 道 vom Startbildschirm gewählt. Gilt für alle Symbole (Android, Browser, iPhone), ohne Rahmen und roten Strich.
+`tools/symbol_bauen.py` liest den Pfad aus `index.html`. `manifest.json` trennt jetzt `any` und `maskable`. Test: `tools/tests/test_symbol.py`.
+
 ## Datenschutz, Impressum und Website-Link (01.01.2027, Cache v42)
 Schritt 3 des Play-Store-Fahrplans. Ronny: Die Seiten sollen auf inspired-by-japan.com liegen, damit die App zugleich Besucher dorthin bringt.
 - **Fußzeile** am Ende des Fortschritt-Tabs (nicht im Quiz, Ronny 01.01.2027): „Eine App von inspired by Japan" (Startseite, mit `utm_source=kana-dojo`), Datenschutz, Impressum. Öffnet im neuen Tab.

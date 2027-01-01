@@ -1,27 +1,25 @@
-"""Android-Symbol (maskable) aus icon-512.png bauen: gleiches Zeichen und roter Strich, ohne den eckigen Rahmen, weil Android
-den Rand rund abschneidet. Alles Wichtige liegt im sicheren Kreis (Radius 40 %, W3C Web App Manifest).
-Aufruf im Repo: python3 tools/symbol_bauen.py  (braucht Pillow)"""
-import pathlib
-from PIL import Image, ImageDraw
+"""App-Symbole bauen: das Pinselzeichen vom Startbildschirm (Ronny, 01.01.2027) in Gold auf dunklem Grund.
+Liest den Pfad aus index.html (#start-do), damit Symbol und Startbildschirm gleich bleiben.
+icon-maskable-*: fuer Android, alles im sicheren Kreis (Radius 40 %, W3C Web App Manifest). icon-*: etwas groesser, fuer Browser und iPhone.
+Aufruf im Repo: python3 tools/symbol_bauen.py  (braucht Pillow, Playwright und Chrome)"""
+import io, os, pathlib, re
+from PIL import Image
+from playwright.sync_api import sync_playwright
 REPO = pathlib.Path(__file__).resolve().parents[1]
-GRUND, GOLD, ROT = (10, 10, 20), (232, 200, 122), (192, 57, 43)
-V = 4              # intern vierfach gross zeichnen, dann verkleinern
-S = 1.15           # Vergroesserung gegenueber dem alten Symbol
-ABSTAND = 40       # Zeichen bis Strich, alt 61
+CHROME = os.environ.get('KANA_CHROME') or next((p for p in ('/usr/bin/google-chrome', '/usr/bin/chromium') if os.path.exists(p)), None)
+GRUND, GOLD = '#0a0a14', '#e8c87a'
+RADIUS = {'icon-maskable': .36, 'icon': .42}     # weitester Punkt des Zeichens, Anteil der Breite
 
-def bauen(groesse=512):
-    alt = Image.open(REPO / 'icon-512.png').convert('RGB')
-    x0, y0, x1, y1 = 140, 96, 374, 330                                   # Ausschnitt mit dem Zeichen
-    m = alt.crop((x0, y0, x1, y1)).convert('L').resize((round((x1 - x0) * S * V), round((y1 - y0) * S * V)), Image.LANCZOS)
-    m = m.point(lambda p: max(0, min(255, (p - 75) * 4)))                # Kanten nach dem Vergroessern schaerfen
-    b = m.point(lambda p: 255 if p > 127 else 0).getbbox(); m = m.crop(b)
-    w, h = m.size; strich_b, strich_h = round(143 * S * V), round(16 * S * V); gesamt = h + round(ABSTAND * S * V) + strich_h
-    bild = Image.new('RGB', (512 * V, 512 * V), GRUND); mitte = 256 * V; oben = mitte - gesamt // 2
-    bild.paste(Image.new('RGB', m.size, GOLD), (mitte - w // 2, oben), m)
-    y = oben + gesamt - strich_h
-    ImageDraw.Draw(bild).rectangle((mitte - strich_b // 2, y, mitte + strich_b // 2, y + strich_h - 1), fill=ROT)
-    return bild.resize((groesse, groesse), Image.LANCZOS)
-
-if __name__ == '__main__':
-    for g in (192, 512):
-        bauen(g).save(REPO / f'icon-maskable-{g}.png', optimize=True); print(f'icon-maskable-{g}.png')
+html = (REPO / 'index.html').read_text(encoding='utf-8')
+pfad = re.search(r'mask="url\(#start-maske\)" fill="[^"]+" d="([^"]+)"', html).group(1)
+with sync_playwright() as p:
+    pg = p.chromium.launch(executable_path=CHROME, args=['--no-sandbox']).new_page(viewport={'width': 2048, 'height': 2048})
+    for name, anteil in RADIUS.items():
+        pg.set_content(f'<body style="margin:0;background:{GRUND}"><svg width="2048" height="2048" viewBox="0 0 512 512"><g><path fill="{GOLD}" d="{pfad}"/></g></svg>')
+        # Mitte des Zeichens in die Bildmitte, dann so weit vergroessern, dass der weiteste Punkt auf dem Zielradius liegt
+        pg.evaluate('''ziel=>{const e=document.querySelector('path'),b=e.getBBox(),cx=b.x+b.width/2,cy=b.y+b.height/2,n=e.getTotalLength();let r=0;
+            for(let i=0;i<=4000;i++){const q=e.getPointAtLength(n*i/4000);r=Math.max(r,Math.hypot(q.x-cx,q.y-cy))}
+            e.parentNode.setAttribute('transform',`translate(256 256) scale(${ziel/r}) translate(${-cx} ${-cy})`)}''', anteil * 512)
+        bild = Image.open(io.BytesIO(pg.screenshot())).convert('RGB')
+        for g in (192, 512):
+            bild.resize((g, g), Image.LANCZOS).save(REPO / f'{name}-{g}.png', optimize=True); print(f'{name}-{g}.png')
