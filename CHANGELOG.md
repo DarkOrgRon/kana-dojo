@@ -5,6 +5,10 @@ Archiv aller Umsetzungsberichte, Spezifikationen, Messungen und Tests. Am 01.01.
 Diese Datei nur öffnen, wenn das Warum oder die Details einer Funktion gebraucht werden, dann gezielt nach der Überschrift suchen.
 Neue Berichte kommen nach oben, direkt unter diesen Absatz.
 
+## Übergabe an neuen Chat (01.01.2027, keine Änderung an der App)
+Ronny hat v40 auf dem Handy geprüft: Die Sicherungsdatei liegt in Google Drive, den Ablageort konnte er selbst wählen. Paketname entschieden.
+Vorarbeit zu Schritt 2 in der CLAUDE.md festgehalten.
+
 ## Aufräumen im Repo (01.01.2027, keine Änderung an der App)
 Verlauf aus der CLAUDE.md in diese Datei verschoben, Regeln für Arbeitsweise und Prüfung erneuert, Browser-Tests nach `tools/tests/` übernommen.
 

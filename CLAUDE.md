@@ -13,8 +13,8 @@ Live unter https://darkorgron.github.io/kana-dojo/, Cache **`kana-dojo-v40`**. L
 **Der Verlauf steht in `CHANGELOG.md`** (Berichte, Gründe, Messwerte je Funktion). Nicht komplett lesen, sondern gezielt nach der Überschrift suchen.
 
 ## ⏭️ Nächster Schritt
-1. **Ronny prüft auf dem Handy**, ob die Sicherungsdatei wirklich in Google Drive liegt und sich wiederherstellen lässt (v40).
-2. Danach **Schritt 2 des Fahrplans** im Abschnitt „🏪 Play Store": Schriften lokal, Netzwerk-Timeout im Service Worker.
+1. **Schritt 2 des Fahrplans bauen** (Ronny, 01.01.2027: im neuen Chat). Vorarbeit im Abschnitt „Übergabe Schritt 2" weiter unten. An der App ist dafür noch nichts geändert.
+2. Dann die Schritte 3 bis 13 der Reihe nach, jeweils einzeln erklären und Ronny testen lassen.
 3. Nach dem Launch: Gott-Level, Battle-Modus, Kanji-Ausbau Richtung 500. Gestrichen: Tastatur-Eingabe, neue Effekt-Sprites.
 
 ## Was heute gilt (Regeln der App)
@@ -67,12 +67,12 @@ Ronny veröffentlicht zum ersten Mal eine App: jeden Schritt in einfachen Worten
 Anforderungen am 30.12.2026 in der Play-Console-Hilfe nachgeschlagen; Einordnungen von Claude sind markiert.
 | # | Schritt | Wer | Fertig, wenn |
 |---|---|---|---|
-| 1 | Spielstand-Export/Import (gebaut 31.12.2026, v40; Ronnys Handy-Test offen) | Claude baut, Ronny sichert seinen Stand | Sicherung liegt vor und lässt sich einlesen |
+| 1 | ✅ Spielstand-Export/Import (v40). Ronny 01.01.2027: Sichern klappt, Datei liegt in Google Drive. Das Wiederherstellen hat er noch nicht ausdrücklich bestätigt, **vor Schritt 5 kurz testen lassen** | Claude baut, Ronny sichert seinen Stand | Sicherung liegt vor und lässt sich einlesen |
 | 2 | Schriften lokal, Netzwerk-Timeout im Service Worker | Claude | kein Aufruf an Google Fonts mehr, Start ohne Netz unter 3 s |
 | 3 | Datenschutzseite + Impressum, in der App verlinkt | Claude entwirft, Ronny gibt frei (ggf. rechtlich prüfen lassen) | öffentliche Adresse erreichbar |
 | 4 | Maskable-Icon | Claude | Icon wird auf Android nicht beschnitten |
 | 5 | Umzug auf `kana.inspired-by-japan.com` (CNAME-Datei, HTTPS) – **erst nach 1** | Claude, Ronnys Okay | App läuft dort, Ronnys Stand eingelesen |
-| 6 | Paketname festlegen (endgültig) | Ronny | Okay im Chat |
+| 6 | ✅ Paketname `com.inspiredbyjapan.kanadojo` (Ronny, 01.01.2027) | Ronny | erledigt |
 | 7 | Android-App bauen: TWA per Bubblewrap, Ziel Android 16 / API 36, Format AAB | Claude | Datei gebaut |
 | 8 | App in der Play Console anlegen, Play App Signing akzeptieren | gemeinsam, Bedingungen akzeptiert Ronny | App-Eintrag vorhanden |
 | 9 | `assetlinks.json` mit den Fingerabdrücken aus der Play Console (App- und Upload-Schlüssel) | Claude | App startet ohne Browserleiste |
@@ -89,7 +89,24 @@ Hinweise:
 - ⚠️ **Signaturschlüssel und Passwort nie ins Repo** (öffentlich!). Ronny legt sie sicher ab, ohne den Upload-Schlüssel sind Updates umständlich.
 - Kostenlose Apps lassen sich später nicht auf kostenpflichtig umstellen (passt zur Leitlinie).
 
-**Offene Entscheidung:** Paketname, Vorschlag `com.inspiredbyjapan.kanadojo` (später nicht mehr änderbar, Ronnys Okay fehlt).
+**Entschieden (Ronny, 01.01.2027):** Paketname `com.inspiredbyjapan.kanadojo`, nach der Veröffentlichung nicht mehr änderbar. Ronny folgt bei
+technischen Fragen zum Store Claudes Empfehlung, weil er es zum ersten Mal macht: Empfehlung nennen und begründen statt offen fragen.
+
+### Übergabe Schritt 2: Schriften lokal und schneller Start (Vorarbeit 01.01.2027, noch nichts eingebaut)
+**Schriften**
+- Heute: eine `<link>`-Zeile auf fonts.googleapis.com in `index.html` (Zeile 11). Genutzt werden Noto Serif JP (400, 600, 700) und Zen Antique Soft (Überschriften).
+- Beide unter SIL Open Font License, dürfen also mitgeliefert werden (Lizenztexte `OFL.txt` beilegen). Quellen, aus der Cloud per `curl` erreichbar:
+  `raw.githubusercontent.com/google/fonts/main/ofl/notoserifjp/NotoSerifJP%5Bwght%5D.ttf` (13,6 MB) und `…/ofl/zenantiquesoft/ZenAntiqueSoft-Regular.ttf` (7,1 MB).
+- Plan: per `fontTools` auf die Zeichen aus `index.html` plus Latein und alle Kana verkleinern, als `woff2` nach `fonts/`, `@font-face` in `index.html`,
+  Dateien in `CORE` von `sw.js`. Skript dafür nach `tools/`, weil es bei neuen Wörtern erneut laufen muss. `brotli` per pip installieren.
+- ⚠️ Erster Versuch brach ab: `instancer` (Achse wght auf 400 bis 700) und danach `subset` ergab `KeyError: 'uni2600'`. Vermutung, ungeprüft: erst verkleinern,
+  dann die Achse begrenzen, oder die Schrift mit `lazy=False` laden.
+- Test ergänzen: kein Aufruf an fremde Server, jedes Zeichen der App in der Schrift vorhanden (Emojis ausgenommen).
+**Start bei schlechtem Netz**
+- `sw.js` wartet bei Seitenaufrufen ohne Zeitgrenze auf das Netz. Plan: nach etwa 2,5 s die gespeicherte Seite zeigen und die neue Fassung im Hintergrund
+  für den nächsten Start ablegen; nur Antworten mit `res.ok` speichern (heute würde auch eine Fehlerseite gespeichert).
+- Die bisherigen Tests blockieren Service Worker (`service_workers='block'`), dafür braucht es einen eigenen Test.
+**Für Schritt 4:** `manifest.json` nutzt dieselben Icons für `any maskable`, für Android ein eigenes Icon mit Rand anlegen.
 
 ## Ideen für später
 
