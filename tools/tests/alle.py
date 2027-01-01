@@ -1,5 +1,5 @@
 """Alle Browser-Tests der App. Aufruf im Repo: python3 tools/tests/alle.py
-Braucht Python mit Playwright (pip install playwright fonttools brotli) und Chrome oder Chromium.
+Braucht Python mit Playwright (pip install playwright fonttools brotli pillow) und Chrome oder Chromium.
 Optional: KANA_CHROME = Pfad zum Browser, KANA_BILDER = Ordner fuer die Screenshots."""
 import pathlib, re, shutil, subprocess, sys, tempfile
 hier = pathlib.Path(__file__).resolve().parent
