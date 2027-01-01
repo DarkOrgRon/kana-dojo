@@ -5,6 +5,19 @@ Archiv aller Umsetzungsberichte, Spezifikationen, Messungen und Tests. Am 01.01.
 Diese Datei nur öffnen, wenn das Warum oder die Details einer Funktion gebraucht werden, dann gezielt nach der Überschrift suchen.
 Neue Berichte kommen nach oben, direkt unter diesen Absatz.
 
+## Schriften in der App, schneller Start bei schlechtem Netz (01.01.2027, Cache v41)
+Schritt 2 des Play-Store-Fahrplans.
+- **Schriften:** Noto Serif JP (400 bis 700) und Zen Antique Soft liegen als `woff2` in `fonts/` (223 + 113 KB statt 20 MB Original), samt Lizenztexten.
+  Erzeugt von `tools/schriften_bauen.py`: erst auf die benutzten Zeichen verkleinern, dann die Achse begrenzen (umgekehrt brach es ab). Kein Aufruf an
+  Google Fonts mehr.
+- **Start:** `sw.js` wartet höchstens 2,5 s auf das Netz, dann startet die gespeicherte Seite; die neue Fassung wird im Hintergrund für den nächsten
+  Start abgelegt. Die Grenze greift auch, wenn das Netz mitten in der Seite hängt. Fehlerseiten werden nicht mehr gespeichert und nicht mehr gezeigt,
+  Weiterleitungen (Domain-Umzug) kommen durch, andere Seiten überschreiben die Startseite nicht.
+- **Messwerte (Testserver):** Netz braucht 5 s: Start nach 2,6 s. Netz hängt: nach 2,6 s, vorher nach 30 s noch nicht gestartet. Ohne Netz: 0,1 s.
+- **Nebenbefund:** Die Navigationsleiste war mit echter Schrift auf 360 px 9 px zu breit. Die Tests hatten das nie gesehen, weil sie Google Fonts
+  blockierten. Bis 384 px Breite jetzt engere Abstände.
+- **Test:** `tools/tests/test_start.py`, läuft mit Service Worker und einem Server mit Störungen.
+
 ## Übergabe an neuen Chat (01.01.2027, keine Änderung an der App)
 Ronny hat v40 auf dem Handy geprüft: Die Sicherungsdatei liegt in Google Drive, den Ablageort konnte er selbst wählen. Paketname entschieden.
 Vorarbeit zu Schritt 2 in der CLAUDE.md festgehalten.

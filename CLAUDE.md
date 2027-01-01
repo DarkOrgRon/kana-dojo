@@ -9,12 +9,12 @@ Das alte Projekt im übergeordneten Ordner bleibt unberührt; diese App nutzt ei
 eigenen Spielstand-Speicher (localStorage-Key `kana_dojo_v4`).
 
 ## IST-Stand (01.01.2027)
-Live unter https://darkorgron.github.io/kana-dojo/, Cache **`kana-dojo-v40`**. Letzte Funktionsänderung: Spielstand sichern und wiederherstellen (31.12.2026).
+Live unter https://darkorgron.github.io/kana-dojo/, Cache **`kana-dojo-v41`**. Letzte Änderung: Schriften in der App, Start bei schlechtem Netz nach höchstens 2,5 s (01.01.2027).
 **Der Verlauf steht in `CHANGELOG.md`** (Berichte, Gründe, Messwerte je Funktion). Nicht komplett lesen, sondern gezielt nach der Überschrift suchen.
 
 ## ⏭️ Nächster Schritt
-1. **Schritt 2 des Fahrplans bauen** (Ronny, 01.01.2027: im neuen Chat). Vorarbeit im Abschnitt „Übergabe Schritt 2" weiter unten. An der App ist dafür noch nichts geändert.
-2. Dann die Schritte 3 bis 13 der Reihe nach, jeweils einzeln erklären und Ronny testen lassen.
+1. Ronny testet v41 auf dem Handy (Schriftbild, Start im Flugmodus).
+2. Dann **Schritt 3** (Datenschutzseite + Impressum) und die weiteren Schritte bis 13 der Reihe nach, jeweils einzeln erklären und Ronny testen lassen.
 3. Nach dem Launch: Gott-Level, Battle-Modus, Kanji-Ausbau Richtung 500. Gestrichen: Tastatur-Eingabe, neue Effekt-Sprites.
 
 ## Was heute gilt (Regeln der App)
@@ -46,7 +46,10 @@ Live unter https://darkorgron.github.io/kana-dojo/, Cache **`kana-dojo-v40`**. L
 - Leitner-Schlüssel ist `char`. Wer ein Zeichen oder Wort umbenennt, verliert dessen Fortschritt.
 - `MIN_IN_LERNUNG` steht hinter der Funktion, `computeUnlocks()` deshalb nicht im IIFE beim Laden aufrufen.
 - Das Gerüst der Missions-Kreise nicht bei jedem Aufruf neu bauen, sonst keine Animation.
-- Navigationsleiste ist auf 375 px fast voll: neue Tabs nur als Symbol, Breite messen.
+- Navigationsleiste ist auf schmalen Handys fast voll: neue Tabs nur als Symbol, Breite bei 360 px messen.
+- **Neue Zeichen in `index.html`** (Wörter, Kanji, Sonderzeichen): `python3 tools/schriften_bauen.py` laufen lassen, sonst fehlen sie in der Schrift.
+  `test_start.py` meldet fehlende Zeichen.
+- `sw.js` legt nur die Startseite als `index.html` ab. Weitere Seiten (Datenschutz) sind offline nur da, wenn sie in `CORE` stehen und dort behandelt werden.
 - Neue Kanji/Wörter: Einträge an den Datenblock anhängen, ggf. Gruppe in `KANJI_GROUPS`/`GROUP_ORDER`/`masterySets` und `tools/badges_bauen.py` (Tabelle `KG`).
 - Neue 💡-Erklärung im Fortschritt-Tab: Eintrag in `INFO_TEXTE` plus Lampe in der Überschrift.
 - WebFetch liefert bekannte Adressen aus dem Zwischenspeicher, deshalb `sw.js?v=NN` abfragen.
@@ -59,8 +62,7 @@ einem Tag bestätigt, Telefonnummer, Händlerstatus und Website bestätigt. „A
 aktiviert. ⚠️ Der Spielstand hängt an der Domain: erst umziehen, wenn Ronnys Sicherung vorliegt.
 **Leitlinien (Ronny, 29.12.2026):** kostenlos, keine Einnahmen, möglichst keine Datenerhebung. Das Fernziel „Registrierung über Shopify"
 widerspricht dem und ist nach dem Launch neu zu entscheiden (Vorschlag Claude: Rabattcode ohne Anmeldung als Belohnung).
-**App-Vorbereitung:** Spielstand-Export/Import ✅ (v40) · offen: Schriften lokal statt Google Fonts · Netzwerk-Timeout im Service Worker
-(Ladehänger beim Start) · eigenes Maskable-Icon · Datenschutzseite · `assetlinks.json`, Bubblewrap/TWA · Store-Texte und Screenshots.
+**App-Vorbereitung:** Spielstand-Export/Import ✅ (v40) · Schriften lokal und Netz-Zeitgrenze ✅ (v41) · offen: eigenes Maskable-Icon · Datenschutzseite · `assetlinks.json`, Bubblewrap/TWA · Store-Texte und Screenshots.
 
 ### Fahrplan bis zur Veröffentlichung (Stand 30.12.2026, für den nächsten Chat)
 Ronny veröffentlicht zum ersten Mal eine App: jeden Schritt in einfachen Worten erklären, einzeln durchgehen, nichts voraussetzen.
@@ -68,7 +70,7 @@ Anforderungen am 30.12.2026 in der Play-Console-Hilfe nachgeschlagen; Einordnung
 | # | Schritt | Wer | Fertig, wenn |
 |---|---|---|---|
 | 1 | ✅ Spielstand-Export/Import (v40). Ronny 01.01.2027: Sichern klappt, Datei liegt in Google Drive. Das Wiederherstellen hat er noch nicht ausdrücklich bestätigt, **vor Schritt 5 kurz testen lassen** | Claude baut, Ronny sichert seinen Stand | Sicherung liegt vor und lässt sich einlesen |
-| 2 | Schriften lokal, Netzwerk-Timeout im Service Worker | Claude | kein Aufruf an Google Fonts mehr, Start ohne Netz unter 3 s |
+| 2 | ✅ gebaut (v41, 01.01.2027), Handy-Test durch Ronny offen. Schriften lokal, Netzwerk-Timeout im Service Worker | Claude | kein Aufruf an Google Fonts mehr, Start ohne Netz unter 3 s |
 | 3 | Datenschutzseite + Impressum, in der App verlinkt | Claude entwirft, Ronny gibt frei (ggf. rechtlich prüfen lassen) | öffentliche Adresse erreichbar |
 | 4 | Maskable-Icon | Claude | Icon wird auf Android nicht beschnitten |
 | 5 | Umzug auf `kana.inspired-by-japan.com` (CNAME-Datei, HTTPS) – **erst nach 1** | Claude, Ronnys Okay | App läuft dort, Ronnys Stand eingelesen |
@@ -92,20 +94,6 @@ Hinweise:
 **Entschieden (Ronny, 01.01.2027):** Paketname `com.inspiredbyjapan.kanadojo`, nach der Veröffentlichung nicht mehr änderbar. Ronny folgt bei
 technischen Fragen zum Store Claudes Empfehlung, weil er es zum ersten Mal macht: Empfehlung nennen und begründen statt offen fragen.
 
-### Übergabe Schritt 2: Schriften lokal und schneller Start (Vorarbeit 01.01.2027, noch nichts eingebaut)
-**Schriften**
-- Heute: eine `<link>`-Zeile auf fonts.googleapis.com in `index.html` (Zeile 11). Genutzt werden Noto Serif JP (400, 600, 700) und Zen Antique Soft (Überschriften).
-- Beide unter SIL Open Font License, dürfen also mitgeliefert werden (Lizenztexte `OFL.txt` beilegen). Quellen, aus der Cloud per `curl` erreichbar:
-  `raw.githubusercontent.com/google/fonts/main/ofl/notoserifjp/NotoSerifJP%5Bwght%5D.ttf` (13,6 MB) und `…/ofl/zenantiquesoft/ZenAntiqueSoft-Regular.ttf` (7,1 MB).
-- Plan: per `fontTools` auf die Zeichen aus `index.html` plus Latein und alle Kana verkleinern, als `woff2` nach `fonts/`, `@font-face` in `index.html`,
-  Dateien in `CORE` von `sw.js`. Skript dafür nach `tools/`, weil es bei neuen Wörtern erneut laufen muss. `brotli` per pip installieren.
-- ⚠️ Erster Versuch brach ab: `instancer` (Achse wght auf 400 bis 700) und danach `subset` ergab `KeyError: 'uni2600'`. Vermutung, ungeprüft: erst verkleinern,
-  dann die Achse begrenzen, oder die Schrift mit `lazy=False` laden.
-- Test ergänzen: kein Aufruf an fremde Server, jedes Zeichen der App in der Schrift vorhanden (Emojis ausgenommen).
-**Start bei schlechtem Netz**
-- `sw.js` wartet bei Seitenaufrufen ohne Zeitgrenze auf das Netz. Plan: nach etwa 2,5 s die gespeicherte Seite zeigen und die neue Fassung im Hintergrund
-  für den nächsten Start ablegen; nur Antworten mit `res.ok` speichern (heute würde auch eine Fehlerseite gespeichert).
-- Die bisherigen Tests blockieren Service Worker (`service_workers='block'`), dafür braucht es einen eigenen Test.
 **Für Schritt 4:** `manifest.json` nutzt dieselben Icons für `any maskable`, für Android ein eigenes Icon mit Rand anlegen.
 
 ## Ideen für später
